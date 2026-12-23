@@ -1,6 +1,6 @@
 {
-  "appId": "com.rdr2.peltledger",
-  "appName": "Pelt Ledger",
+  "appId": "com.rdr2.redmap",
+  "appName": "REDmap",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

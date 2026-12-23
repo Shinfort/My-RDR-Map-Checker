@@ -1,6 +1,6 @@
 {
-  "name": "Pelt Ledger",
-  "short_name": "Pelt Ledger",
+  "name": "REDmap",
+  "short_name": "REDmap",
   "description": "Checklist kulit hewan, Red Dead Map, Resep Crafting, Lore, Treasure Hunt, Senjata Legendaris & Easter Egg.",
   "start_url": "./index.html",
   "display": "standalone",

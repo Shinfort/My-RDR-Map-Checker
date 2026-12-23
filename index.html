@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Pelt Ledger</title>
+    <title>REDmap</title>
 
     <!-- iOS / App Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Pelt Ledger">
+    <meta name="apple-mobile-web-app-title" content="REDmap">
     <meta name="theme-color" content="#1A120B">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -196,7 +196,7 @@
                             <h1 class="font-western text-xl text-rdrRed tracking-wider flex items-center gap-2">
                                 <i class="fa-solid fa-skull-crossbones text-goldAccent text-lg"></i>
                                 <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#D32F2F] via-[#FF5252] to-[#C5A059]">
-                                    Pelt Ledger
+                                    REDmap
                                 </span>
                             </h1>
                             <p class="text-[11px] text-parchmentDark/75 font-serifTitle">
@@ -432,7 +432,7 @@
                             </div>
                             <div>
                                 <h3 class="font-serifTitle font-bold text-base text-rdrRedDark">Backup & Sinkronisasi Website</h3>
-                                <p class="text-[11px] text-leather">Format JSON standar (`pelt-ledger-sync-v1`) untuk sinkron ke website</p>
+                                <p class="text-[11px] text-leather">Format JSON standar (`redmap-sync-v1`) untuk sinkron ke website</p>
                             </div>
                         </div>
 
@@ -479,6 +479,13 @@
                         <button onclick="openResetModal()" class="w-full py-2.5 rounded-xl bg-rdrRed text-parchment font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
                             <i class="fa-solid fa-rotate-left"></i> Reset Semua Progres Checklist
                         </button>
+                    </div>
+
+                    <!-- Info Versi Aplikasi -->
+                    <div class="bg-[#2C1E16]/70 border border-leatherLight/50 rounded-2xl p-4 text-center">
+                        <p class="font-serifTitle font-bold text-xs text-goldAccent tracking-wider">REDmap</p>
+                        <p class="text-sm font-mono font-bold text-parchment mt-1" id="appVersionText">v3.ua.24122026.0</p>
+                        <p class="text-[10px] text-parchmentDark/65 mt-1" id="appVersionDetail">Update ke-3 • Update Alpha (ua) • 24 Des 2026</p>
                     </div>
                 </div>
             </div>
@@ -550,7 +557,7 @@
                 <i class="fa-solid fa-paste mr-1.5"></i> Tempel Kode Sinkronisasi
             </h3>
             <p class="text-[11px] text-leather mb-2.5">Tempel teks JSON hasil export dari website atau perangkat lain:</p>
-            <textarea id="pasteSyncInput" rows="5" placeholder='{"schema":"pelt-ledger-sync-v1", ...}' class="w-full px-3 py-2 rounded-xl bg-white border border-leatherLight text-[11px] font-mono mb-4 focus:outline-none"></textarea>
+            <textarea id="pasteSyncInput" rows="5" placeholder='{"schema":"redmap-sync-v1", ...}' class="w-full px-3 py-2 rounded-xl bg-white border border-leatherLight text-[11px] font-mono mb-4 focus:outline-none"></textarea>
             <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="closePasteSyncModal()" class="py-2.5 rounded-xl font-bold text-xs bg-leather/20 text-leather">Batal</button>
                 <button onclick="applySyncCode()" class="py-2.5 rounded-xl font-bold text-xs bg-rdrRed text-parchment shadow">Pulihkan Data</button>
@@ -1112,11 +1119,21 @@
         ];
 
         // ============================================================
-        // 4. STATE & STORAGE
+        // 4. VERSION, STATE & STORAGE
         // ============================================================
-        const STORAGE_KEY = 'rdr2_pelt_ledger_v2';
-        const CUSTOM_PINS_KEY = 'rdr2_custom_pins_v1';
-        const GUIDE_PROGRESS_KEY = 'pelt_ledger_guide_v1';
+        // Format: <updateCount>.<stage: a|ua|f>.<DDMMYYYY>.0
+        const APP_VERSION = {
+            count: 3,
+            stage: 'ua', // a = alpha, ua = update alpha, f = finale
+            date: '24122026',
+            patch: 0
+        };
+        const APP_VERSION_STRING = `${APP_VERSION.count}.${APP_VERSION.stage}.${APP_VERSION.date}.${APP_VERSION.patch}`;
+        const STAGE_LABELS = { a: 'Alpha (a)', ua: 'Update Alpha (ua)', f: 'Finale (f)' };
+
+        const STORAGE_KEY = 'redmap_progress_v1';
+        const CUSTOM_PINS_KEY = 'redmap_custom_pins_v1';
+        const GUIDE_PROGRESS_KEY = 'redmap_guide_v1';
 
         let matProgress = {};
         let customPins = [];
@@ -1826,7 +1843,7 @@
         // ============================================================
         function buildSyncPayload() {
             return {
-                schema: 'pelt-ledger-sync-v1',
+                schema: 'redmap-sync-v1',
                 version: 3,
                 exportedAt: new Date().toISOString(),
                 matProgress,
@@ -1859,7 +1876,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `pelt-ledger-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `redmap-backup-${new Date().toISOString().slice(0,10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
         }
@@ -1916,6 +1933,10 @@
         function renderSettingsStats() {
             const completedCrafts = CRAFT_DATA.filter(i => isItemComplete(i)).length;
             const completedGuides = Object.values(guideProgress).filter(Boolean).length;
+            const vText = document.getElementById('appVersionText');
+            const vDetail = document.getElementById('appVersionDetail');
+            if (vText) vText.textContent = `v${APP_VERSION_STRING}`;
+            if (vDetail) vDetail.textContent = `Update ke-${APP_VERSION.count} • ${STAGE_LABELS[APP_VERSION.stage] || APP_VERSION.stage} • ${APP_VERSION.date.slice(0,2)}/${APP_VERSION.date.slice(2,4)}/${APP_VERSION.date.slice(4)}`;
             document.getElementById('settingsStatsBox').innerHTML = `
                 <div class="bg-ink/60 rounded-xl p-2 border border-leatherLight/40">
                     <p class="text-base font-bold text-goldAccent">${completedCrafts}/${CRAFT_DATA.length}</p>

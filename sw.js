@@ -1,4 +1,4 @@
-const APP_CACHE = 'rdr2-ledger-app-v1';
+const APP_CACHE = 'redmap-app-v1';
 const TILE_CACHE = 'rdr2-map-tiles-v1';
 
 const APP_ASSETS = [

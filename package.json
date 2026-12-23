@@ -1,7 +1,7 @@
 {
-  "name": "rdr2-pelt-ledger-ios",
+  "name": "redmap-ios",
   "version": "1.0.0",
-  "description": "RDR2 Pelt Ledger & Official Map iOS App",
+  "description": "REDmap - RDR2 Interactive Map, Pelt Checklist & Guide iOS App",
   "scripts": {
     "sync:ios": "npx cap sync ios"
   },
