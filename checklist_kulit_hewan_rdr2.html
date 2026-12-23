@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RDR2 Pelt Tracker - Checklist Kulit Hewan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rye (Wild West Serif) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Rye&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rdrRed: '#8B0000',
+                        rdrRedDark: '#5A0000',
+                        parchment: '#F4EBD0',
+                        parchmentDark: '#E6D5B8',
+                        leather: '#3E2723',
+                        leatherLight: '#5D4037',
+                        goldAccent: '#C5A059',
+                        ink: '#1A120B',
+                    },
+                    fontFamily: {
+                        western: ['Rye', 'serif'],
+                        serifTitle: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tekstur latar belakang bergaya perkamen/kertas tua */
+        body {
+            background-color: #1A120B;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(139, 0, 0, 0.25) 0%, transparent 60%),
+                radial-gradient(circle at 50% 100%, rgba(62, 39, 35, 0.4) 0%, transparent 70%);
+            color: #F4EBD0;
+            min-height: 100vh;
+        }
+        .parchment-card {
+            background-color: #F4EBD0;
+            background-image: linear-gradient(to bottom right, rgba(255,255,255,0.4), rgba(197, 160, 89, 0.15));
+            border: 2px solid #8D6E63;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(139, 69, 19, 0.1);
+        }
+        .western-border {
+            border-bottom: 3px double #C5A059;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1A120B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8B0000;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C5A059;
+        }
+        .tab-active {
+            background-color: #8B0000;
+            color: #F4EBD0;
+            border-color: #C5A059;
+            box-shadow: 0 2px 8px rgba(139, 0, 0, 0.5);
+        }
+        .tab-inactive {
+            background-color: #2C1E16;
+            color: #D7CCC8;
+            border-color: #5D4037;
+        }
+        .tab-inactive:hover {
+            background-color: #3E2723;
+            color: #F4EBD0;
+        }
+        .completed-card {
+            opacity: 0.78;
+            background-color: #E2D5B8;
+            border-color: #4A5D23;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased pb-16">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-b from-[#2A0404] via-[#1A120B] to-[#1A120B] border-b-2 border-rdrRed sticky top-0 z-30 shadow-2xl">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h1 class="font-western text-2xl sm:text-3xl text-rdrRed tracking-wider drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)] flex items-center gap-2">
+                        <span class="text-goldAccent text-xl sm:text-2xl"><i class="fa-solid fa-skull-crossbones"></i></span>
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#D32F2F] via-[#FF5252] to-[#C5A059]">
+                            RDR2 Pelt Ledger
+                        </span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-parchmentDark/80 font-serifTitle tracking-wide mt-0.5">
+                        Buku Catatan Berburu • Satchel, Camp, Legendaris & Trapper
+                    </p>
+                </div>
+
+                <!-- Tombol Reset -->
+                <div class="flex items-center gap-2">
+                    <button id="btnReset" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded border border-rdrRed/70 bg-leather/80 text-parchment hover:bg-rdrRed hover:border-goldAccent transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Progres
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div class="mt-4 bg-[#2C1E16] p-3 rounded-lg border border-leatherLight/60 shadow-inner">
+                <div class="flex justify-between items-end mb-1.5">
+                    <span class="text-xs sm:text-sm font-serifTitle text-goldAccent font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-award mr-1"></i> Progres Keseluruhan Bahan
+                    </span>
+                    <span id="overallStatsText" class="text-xs sm:text-sm font-bold text-parchment">0 / 0 Bahan (0%)</span>
+                </div>
+                <div class="w-full bg-ink rounded-full h-3.5 overflow-hidden border border-leatherLight">
+                    <div id="overallProgressBar" class="bg-gradient-to-r from-rdrRed via-[#B71C1C] to-goldAccent h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-6">
+
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap gap-2 mb-5" id="categoryTabs">
+            <button data-category="all" class="tab-btn tab-active px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-list"></i> Semua
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0/0</span>
+            </button>
+            <button data-category="satchel" class="tab-btn tab-inactive px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-bag-shopping"></i> Satchel (Pearson)
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0/0</span>
+            </button>
+            <button data-category="camp" class="tab-btn tab-inactive px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-campground"></i> Camp Upgrades
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0/0</span>
+            </button>
+            <button data-category="legendary" class="tab-btn tab-inactive px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-crown"></i> Legendaris
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0/0</span>
+            </button>
+            <button data-category="trapper" class="tab-btn tab-inactive px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-hat-cowboy"></i> Trapper & Pelana
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0/0</span>
+            </button>
+            <button data-category="summary" class="tab-btn tab-inactive px-3.5 py-2 rounded-md border text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border-goldAccent/50">
+                <i class="fa-solid fa-clipboard-list text-goldAccent"></i> Ringkasan Total Kulit
+                <span class="tab-count bg-ink/40 px-1.5 py-0.5 rounded text-[11px]">0</span>
+            </button>
+        </div>
+
+        <!-- Category Progress Mini Banner -->
+        <div id="categoryProgressBanner" class="mb-5 bg-leather/50 border border-goldAccent/30 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span id="catBannerTitle" class="font-serifTitle text-sm font-bold text-parchment">Semua Kategori</span>
+                <span id="catBannerCount" class="text-xs text-goldAccent font-semibold">(0 / 0 item siap dibuat)</span>
+            </div>
+            <div class="w-full sm:w-56 bg-ink rounded-full h-2.5 overflow-hidden border border-leatherLight">
+                <div id="catProgressBar" class="bg-goldAccent h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Search & Status Filter -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-leatherLight"></i>
+                <input type="text" id="searchInput" placeholder="Cari nama item, vendor, atau kulit hewan yang dibutuhkan..." 
+                    class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-parchment text-ink placeholder-leatherLight/70 border-2 border-leatherLight focus:border-rdrRed focus:outline-none font-medium text-sm shadow-inner">
+                <button id="clearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-leatherLight hover:text-rdrRed">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex bg-[#2C1E16] p-1 rounded-lg border border-leatherLight self-start sm:self-auto" id="statusFilterGroup">
+                <button data-status="all" class="status-btn px-3 py-1.5 rounded text-xs font-bold bg-rdrRed text-parchment transition">Semua</button>
+                <button data-status="pending" class="status-btn px-3 py-1.5 rounded text-xs font-bold text-parchmentDark hover:text-white transition">Belum</button>
+                <button data-status="completed" class="status-btn px-3 py-1.5 rounded text-xs font-bold text-parchmentDark hover:text-white transition">Selesai</button>
+            </div>
+        </div>
+
+        <!-- Item Grid -->
+        <div id="peltGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rendered by JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12 px-4 bg-[#2C1E16]/50 rounded-xl border border-dashed border-leatherLight mt-4">
+            <i class="fa-solid fa-feather-pointed text-4xl text-goldAccent/60 mb-3"></i>
+            <p class="font-serifTitle text-lg text-parchment">Tidak ada catatan yang cocok.</p>
+            <p class="text-sm text-parchmentDark/70 mt-1">Coba ubah kata kunci pencarian atau filter status.</p>
+        </div>
+
+    </main>
+
+    <!-- Custom Modal Konfirmasi Reset -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="parchment-card rounded-xl max-w-md w-full p-6 text-ink text-center shadow-2xl border-2 border-rdrRed">
+            <div class="w-12 h-12 rounded-full bg-rdrRed/15 text-rdrRed flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-serifTitle font-bold text-xl text-rdrRedDark mb-2">Reset Semua Progres?</h3>
+            <p class="text-sm text-leather mb-6">Seluruh daftar bahan dan kulit hewan yang sudah Anda tandai akan kembali menjadi 0. Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-center gap-3">
+                <button id="cancelReset" class="px-5 py-2 rounded-lg font-semibold text-sm bg-leather/20 text-leather hover:bg-leather/30 transition border border-leather/30">
+                    Batal
+                </button>
+                <button id="confirmReset" class="px-5 py-2 rounded-lg font-semibold text-sm bg-rdrRed text-parchment hover:bg-rdrRedDark transition shadow-md">
+                    Ya, Reset Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database lengkap Item Kerajinan beserta daftar tepat kulit/bahan yang dibutuhkan
+        const CRAFT_DATA = [
+            // === SATCHELS (PEARSON) ===
+            {
+                id: 'sat_tonics',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Tonics Satchel',
+                idName: 'Tas Obat & Tonik',
+                note: 'Meningkatkan kapasitas penyimpanan tonik.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_buck_pelt', name: 'Perfect Buck Pelt (Kulit Rusa Jantan 3★)', qty: 1 },
+                    { key: 'perfect_elk_pelt', name: 'Perfect Elk Pelt (Kulit Elk 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_ingredients',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Ingredients Satchel',
+                idName: 'Tas Bahan Masak & Herbal',
+                note: 'Gunakan Varmint Rifle untuk Badger & Small Game Arrow untuk Squirrel.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_badger_pelt', name: 'Perfect Badger Pelt (Kulit Luwak 3★)', qty: 1 },
+                    { key: 'perfect_squirrel_carcass', name: 'Perfect Squirrel Carcass (Bangkai Tupai 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_kit',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Kit Satchel',
+                idName: 'Tas Peralatan (Kit)',
+                note: 'Panther dapat ditemukan di hutan selatan Braithwaite Manor.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_elk_pelt', name: 'Perfect Elk Pelt (Kulit Elk 3★)', qty: 1 },
+                    { key: 'perfect_panther_pelt', name: 'Perfect Panther Pelt (Kulit Macan Kumbang 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_provisions',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Provisions Satchel',
+                idName: 'Tas Makanan & Perbekalan',
+                note: 'Bison ada di Heartlands; Raccoon aktif di malam hari.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_bison_pelt', name: 'Perfect Bison Pelt (Kulit Bison 3★)', qty: 1 },
+                    { key: 'perfect_raccoon_pelt', name: 'Perfect Raccoon Pelt (Kulit Rakun 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_materials',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Materials Satchel',
+                idName: 'Tas Material Kerajinan',
+                note: 'Iguana ada di pulau kecil seberang Clemens Point.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 1 },
+                    { key: 'perfect_iguana_skin', name: 'Perfect Iguana Skin (Kulit Iguana 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_valuables',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Valuables Satchel',
+                idName: 'Tas Barang Berharga',
+                note: 'Beaver ada di sekitar Danau Owanjila.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_beaver_pelt', name: 'Perfect Beaver Pelt (Kulit Berang-berang 3★)', qty: 1 },
+                    { key: 'perfect_rabbit_pelt', name: 'Perfect Rabbit Pelt (Kulit Kelinci 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'sat_lote',
+                category: 'satchel',
+                vendor: 'Pearson',
+                name: 'Legend of the East Satchel',
+                idName: 'Tas Legenda Timur (Kapasitas 99)',
+                note: 'Syarat tambahan: Semua 6 Satchel sebelumnya harus sudah dibuat.',
+                materials: [
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
+                    { key: 'perfect_cougar_pelt', name: 'Perfect Cougar Pelt (Kulit Singa Gunung 3★)', qty: 1 },
+                    { key: 'perfect_wolf_pelt', name: 'Perfect Wolf Pelt (Kulit Serigala 3★)', qty: 1 }
+                ]
+            },
+
+            // === CAMP UPGRADES (PEARSON) ===
+            {
+                id: 'camp_arthur',
+                category: 'camp',
+                vendor: 'Pearson',
+                name: "Arthur's Lodging Upgrades",
+                idName: 'Dekorasi Tenda Arthur',
+                note: 'Mencakup Alligator Skull, Boar Skin Rug, Wolf Skull, Pronghorn Leather, Cougar Chest & Ox Hide Rug.',
+                materials: [
+                    { key: 'perfect_alligator_skin', name: 'Perfect Alligator Skin (Kulit Aligator 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 4 },
+                    { key: 'perfect_wolf_carcass', name: 'Perfect Wolf Carcass (Bangkai Serigala 3★)', qty: 1 },
+                    { key: 'perfect_pronghorn_hide', name: 'Perfect Pronghorn Hide (Kulit Pronghorn 3★)', qty: 1 },
+                    { key: 'perfect_cougar_pelt', name: 'Perfect Cougar Pelt (Kulit Cougar 3★)', qty: 2 },
+                    { key: 'perfect_ox_hide', name: 'Perfect Ox Hide (Kulit Sapi Jantan 3★)', qty: 2 }
+                ]
+            },
+            {
+                id: 'camp_main_fire',
+                category: 'camp',
+                vendor: 'Pearson',
+                name: 'Main Campfire Upgrades',
+                idName: 'Dekorasi Api Unggun Utama',
+                note: 'Mencakup Hanging Bones, Snake Skin Banjo, Log Seat Cover, Moose Antlers & Campfire Rug.',
+                materials: [
+                    { key: 'perfect_wolf_carcass', name: 'Perfect Wolf Carcass (Bangkai Serigala 3★)', qty: 2 },
+                    { key: 'perfect_snake_skin', name: 'Perfect Snake Skin (Kulit Ular 3★)', qty: 2 },
+                    { key: 'perfect_cow_hide', name: 'Perfect Cow Hide (Kulit Sapi 3★)', qty: 1 },
+                    { key: 'perfect_beaver_pelt', name: 'Perfect Beaver Pelt (Kulit Berang-berang 3★)', qty: 1 },
+                    { key: 'perfect_moose_antlers', name: 'Moose Antlers (Tanduk Moose)', qty: 1 },
+                    { key: 'perfect_elk_pelt', name: 'Perfect Elk Pelt (Kulit Elk 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'camp_scout_fire',
+                category: 'camp',
+                vendor: 'Pearson',
+                name: 'Scout Campfire Upgrades',
+                idName: 'Dekorasi Api Unggun Pengintai',
+                note: 'Mencakup Fox, Wolf, dan Elk seat covers serta hanging hides.',
+                materials: [
+                    { key: 'perfect_wolf_pelt', name: 'Perfect Wolf Pelt (Kulit Serigala 3★)', qty: 1 },
+                    { key: 'perfect_fox_pelt', name: 'Perfect Fox Pelt (Kulit Rubah 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 1 },
+                    { key: 'perfect_buck_antlers', name: 'Buck Antlers (Tanduk Rusa Jantan)', qty: 1 }
+                ]
+            },
+            {
+                id: 'camp_chuckwagon',
+                category: 'camp',
+                vendor: 'Pearson',
+                name: 'Chuckwagon & John’s Lodging',
+                idName: 'Gerobak Dapur & Tenda John',
+                note: 'Termasuk Pronghorn Skull, Boar Skin Rug & pelapis gerobak.',
+                materials: [
+                    { key: 'perfect_pronghorn_carcass', name: 'Perfect Pronghorn Carcass (Bangkai Pronghorn 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 4 },
+                    { key: 'perfect_ox_hide', name: 'Perfect Ox Hide (Kulit Sapi Jantan 3★)', qty: 1 },
+                    { key: 'perfect_ram_carcass', name: 'Perfect Bighorn Ram Carcass (Domba Bighorn 3★)', qty: 1 }
+                ]
+            },
+
+            // === LEGENDARY ANIMALS & TRINKETS/GARMENTS ===
+            {
+                id: 'leg_bear',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Bharati Grizzly Bear',
+                idName: 'Beruang Grizzly Legendaris',
+                note: 'Membuat Bear Claw Talisman (Fence) & Set The Bear Hunter (Trapper).',
+                materials: [
+                    { key: 'leg_bear_pelt', name: 'Legendary Grizzly Bear Pelt', qty: 1 },
+                    { key: 'leg_bear_claw', name: 'Legendary Bear Claw (Cakar)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_buck',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Buck',
+                idName: 'Rusa Jantan Legendaris',
+                note: 'Wajib! Membuat Buck Antler Trinket (peluang kulit 3★ lebih tinggi).',
+                materials: [
+                    { key: 'leg_buck_pelt', name: 'Legendary Buck Pelt', qty: 1 },
+                    { key: 'leg_buck_antler', name: 'Legendary Buck Antler (Tanduk)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_bison',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary White Bison',
+                idName: 'Bison Putih Legendaris',
+                note: 'Membuat Bison Horn Talisman & White Bison Coat/Hat.',
+                materials: [
+                    { key: 'leg_bison_pelt', name: 'Legendary White Bison Pelt', qty: 1 },
+                    { key: 'leg_bison_horn', name: 'Legendary Bison Horn (Tanduk)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_alligator',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Bullgator',
+                idName: 'Aligator Raksasa Legendaris',
+                note: 'Tersedia setelah Chapter 4. Membuat Alligator Tooth Talisman & Death Roll Set.',
+                materials: [
+                    { key: 'leg_gator_skin', name: 'Legendary Alligator Skin', qty: 1 },
+                    { key: 'leg_gator_tooth', name: 'Legendary Alligator Tooth (Gigi)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_beaver',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Beaver',
+                idName: 'Berang-berang Legendaris',
+                note: 'Membuat Beaver Tooth Trinket (memperlambat kerusakan senjata).',
+                materials: [
+                    { key: 'leg_beaver_pelt', name: 'Legendary Beaver Pelt', qty: 1 },
+                    { key: 'leg_beaver_tooth', name: 'Legendary Beaver Tooth (Gigi)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_boar',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Boar',
+                idName: 'Babi Hutan Legendaris',
+                note: 'Membuat Boar Tusk Talisman (mengurangi drain core kuda).',
+                materials: [
+                    { key: 'leg_boar_pelt', name: 'Legendary Boar Pelt', qty: 1 },
+                    { key: 'leg_boar_tusk', name: 'Legendary Boar Tusk (Taring)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_elk',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Elk',
+                idName: 'Elk Legendaris',
+                note: 'Membuat Elk Antler Trinket (+10% uang jarahan).',
+                materials: [
+                    { key: 'leg_elk_pelt', name: 'Legendary Elk Pelt', qty: 1 },
+                    { key: 'leg_elk_antler', name: 'Legendary Elk Antler (Tanduk)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_moose',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Moose',
+                idName: 'Moose Legendaris',
+                note: 'Membuat Moose Antler Trinket (+10% XP Health).',
+                materials: [
+                    { key: 'leg_moose_pelt', name: 'Legendary Moose Pelt', qty: 1 },
+                    { key: 'leg_moose_antler', name: 'Legendary Moose Antler (Tanduk)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_panther',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Giaguaro Panther',
+                idName: 'Macan Kumbang Legendaris',
+                note: 'Terbuka setelah Master Hunter Challenge 9. Membuat Panther Eye Trinket.',
+                materials: [
+                    { key: 'leg_panther_pelt', name: 'Legendary Panther Pelt', qty: 1 },
+                    { key: 'leg_panther_eye', name: 'Legendary Panther Eye (Mata)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_ram',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Bighorn Ram',
+                idName: 'Domba Bighorn Legendaris',
+                note: 'Membuat Ram Horn Trinket (2x hasil panen herbal).',
+                materials: [
+                    { key: 'leg_ram_pelt', name: 'Legendary Bighorn Ram Hide', qty: 1 },
+                    { key: 'leg_ram_horn', name: 'Legendary Ram Horn (Tanduk)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_wolf',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Wolf',
+                idName: 'Serigala Legendaris',
+                note: 'Membuat Wolf Heart Trinket (2x ketahanan alkohol).',
+                materials: [
+                    { key: 'leg_wolf_pelt', name: 'Legendary Wolf Pelt', qty: 1 },
+                    { key: 'leg_wolf_heart', name: 'Legendary Wolf Heart (Jantung)', qty: 1 }
+                ]
+            },
+            {
+                id: 'leg_pronghorn',
+                category: 'legendary',
+                vendor: 'Trapper & Fence',
+                name: 'Legendary Pronghorn',
+                idName: 'Pronghorn Legendaris (Epilogue)',
+                note: 'Membuat Pronghorn Horn Trinket (bangkai di kuda tidak membusuk).',
+                materials: [
+                    { key: 'leg_pronghorn_pelt', name: 'Legendary Pronghorn Hide', qty: 1 },
+                    { key: 'leg_pronghorn_horn', name: 'Legendary Pronghorn Horn (Tanduk)', qty: 1 }
+                ]
+            },
+
+            // === TRAPPER GARMENT SETS & SADDLES ===
+            {
+                id: 'trap_bear_hunter',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'The Bear Hunter Set',
+                idName: 'Set Pakaian Pemburu Beruang',
+                note: 'Terdiri dari Legendary Bear Head Hat, Coat, Roper & Boar Riding Gloves.',
+                materials: [
+                    { key: 'leg_bear_pelt', name: 'Legendary Grizzly Bear Pelt', qty: 1 },
+                    { key: 'perfect_bison_pelt', name: 'Perfect Bison Pelt (Kulit Bison 3★)', qty: 1 },
+                    { key: 'perfect_bull_hide', name: 'Perfect Bull Hide (Kulit Banteng 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 1 },
+                    { key: 'perfect_rabbit_pelt', name: 'Perfect Rabbit Pelt (Kulit Kelinci 3★)', qty: 2 }
+                ]
+            },
+            {
+                id: 'trap_mountain_man',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'The Mountain Man Set',
+                idName: 'Set Pakaian Manusia Gunung',
+                note: 'Terdiri dari Ram Sombrero, Ram Shotgun Coat, Wilderness Vest, dll.',
+                materials: [
+                    { key: 'perfect_ram_hide', name: 'Perfect Bighorn Ram Hide (Kulit Domba 3★)', qty: 2 },
+                    { key: 'perfect_wolf_pelt', name: 'Perfect Wolf Pelt (Kulit Serigala 3★)', qty: 1 },
+                    { key: 'perfect_panther_pelt', name: 'Perfect Panther Pelt (Kulit Macan Kumbang 3★)', qty: 1 },
+                    { key: 'perfect_buck_pelt', name: 'Perfect Buck Pelt (Kulit Rusa Jantan 3★)', qty: 1 },
+                    { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'trap_stalker',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'The Stalker Set',
+                idName: 'Set Pakaian Pengintai',
+                note: 'Terdiri dari Badger Mountain Hat, Hunting Jacket, Sheepskin Vest, dll.',
+                materials: [
+                    { key: 'perfect_badger_pelt', name: 'Perfect Badger Pelt (Kulit Luwak 3★)', qty: 1 },
+                    { key: 'perfect_beaver_pelt', name: 'Perfect Beaver Pelt (Kulit Berang-berang 3★)', qty: 1 },
+                    { key: 'perfect_sheep_hide', name: 'Perfect Sheep Hide (Kulit Domba Ternak 3★)', qty: 1 },
+                    { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 1 },
+                    { key: 'perfect_elk_pelt', name: 'Perfect Elk Pelt (Kulit Elk 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'trap_panther_saddle',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'Panther Trail Saddle',
+                idName: 'Pelana Kuda Macan Kumbang (Terbaik)',
+                note: 'Salah satu pelana kuda dengan stat Core terbaik di dalam game.',
+                materials: [
+                    { key: 'perfect_panther_pelt', name: 'Perfect Panther Pelt (Kulit Macan Kumbang 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'trap_beaver_saddle',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'Beaver Roping Saddle',
+                idName: 'Pelana Kuda Berang-berang',
+                note: 'Pelana kuda dengan stat drain sangat rendah dan mudah didapat.',
+                materials: [
+                    { key: 'perfect_beaver_pelt', name: 'Perfect Beaver Pelt (Kulit Berang-berang 3★)', qty: 1 }
+                ]
+            },
+            {
+                id: 'trap_gator_saddle',
+                category: 'trapper',
+                vendor: 'Trapper',
+                name: 'Alligator Ranch Cutter Saddle',
+                idName: 'Pelana Kuda Aligator',
+                note: 'Sangat baik untuk ketahanan Health & Stamina kuda.',
+                materials: [
+                    { key: 'perfect_alligator_skin', name: 'Perfect Alligator Skin (Kulit Aligator 3★)', qty: 1 }
+                ]
+            }
+        ];
+
+        // State aplikasi
+        const STORAGE_KEY = 'rdr2_pelt_ledger_v2';
+        let matProgress = {}; // format: { "itemId::materialKey": currentCount }
+        let activeCategory = 'all';
+        let activeStatus = 'all';
+        let searchQuery = '';
+
+        function getMatKey(itemId, matKey) {
+            return `${itemId}::${matKey}`;
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) matProgress = JSON.parse(saved);
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                matProgress = {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(matProgress));
+            } catch (e) {
+                console.error('Gagal menyimpan data:', e);
+            }
+        }
+
+        function getMatCount(itemId, matKey) {
+            return matProgress[getMatKey(itemId, matKey)] || 0;
+        }
+
+        function updateMatCount(itemId, matKey, delta, maxQty) {
+            const key = getMatKey(itemId, matKey);
+            const current = matProgress[key] || 0;
+            matProgress[key] = Math.max(0, Math.min(maxQty, current + delta));
+            saveProgress();
+            render();
+        }
+
+        function toggleMatComplete(itemId, matKey, maxQty) {
+            const key = getMatKey(itemId, matKey);
+            const current = matProgress[key] || 0;
+            matProgress[key] = current >= maxQty ? 0 : maxQty;
+            saveProgress();
+            render();
+        }
+
+        function toggleCraftComplete(itemId) {
+            const item = CRAFT_DATA.find(i => i.id === itemId);
+            if (!item) return;
+            const isDone = isItemComplete(item);
+            item.materials.forEach(m => {
+                matProgress[getMatKey(item.id, m.key)] = isDone ? 0 : m.qty;
+            });
+            saveProgress();
+            render();
+        }
+
+        function isItemComplete(item) {
+            return item.materials.every(m => getMatCount(item.id, m.key) >= m.qty);
+        }
+
+        function getItemMaterialStats(item) {
+            let done = 0, total = 0;
+            item.materials.forEach(m => {
+                total += m.qty;
+                done += Math.min(getMatCount(item.id, m.key), m.qty);
+            });
+            return { done, total };
+        }
+
+        // Hitung agregasi total kulit unik yang masih dibutuhkan
+        function getAggregatedRemainingMaterials() {
+            const map = {};
+            CRAFT_DATA.forEach(item => {
+                item.materials.forEach(m => {
+                    const remaining = Math.max(0, m.qty - getMatCount(item.id, m.key));
+                    if (!map[m.key]) {
+                        map[m.key] = {
+                            key: m.key,
+                            name: m.name,
+                            remaining: 0,
+                            totalNeeded: 0,
+                            usedIn: []
+                        };
+                    }
+                    map[m.key].totalNeeded += m.qty;
+                    map[m.key].remaining += remaining;
+                    if (remaining > 0) {
+                        map[m.key].usedIn.push(`${item.name} (${remaining}x)`);
+                    }
+                });
+            });
+            return Object.values(map).sort((a, b) => b.remaining - a.remaining);
+        }
+
+        // Hitung statistik keseluruhan & per kategori
+        function updateStats() {
+            let totalMatReq = 0;
+            let totalMatDone = 0;
+
+            const cats = {
+                all: { done: 0, total: 0, label: 'Semua Item Kerajinan' },
+                satchel: { done: 0, total: 0, label: 'Satchel (Pearson)' },
+                camp: { done: 0, total: 0, label: 'Camp Upgrades (Pearson)' },
+                legendary: { done: 0, total: 0, label: 'Hewan Legendaris & Trinket' },
+                trapper: { done: 0, total: 0, label: 'Trapper Garment Sets & Pelana' }
+            };
+
+            CRAFT_DATA.forEach(item => {
+                const matStat = getItemMaterialStats(item);
+                totalMatReq += matStat.total;
+                totalMatDone += matStat.done;
+
+                const complete = isItemComplete(item);
+                cats.all.total += 1;
+                if (complete) cats.all.done += 1;
+
+                if (cats[item.category]) {
+                    cats[item.category].total += 1;
+                    if (complete) cats[item.category].done += 1;
+                }
+            });
+
+            // Overall Bar
+            const pct = totalMatReq > 0 ? Math.round((totalMatDone / totalMatReq) * 100) : 0;
+            document.getElementById('overallStatsText').textContent = `${totalMatDone} / ${totalMatReq} Bahan (${pct}%)`;
+            document.getElementById('overallProgressBar').style.width = `${pct}%`;
+
+            // Tab Counts
+            const aggregated = getAggregatedRemainingMaterials();
+            const remainingUniqueTypes = aggregated.filter(a => a.remaining > 0).length;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const cat = btn.dataset.category;
+                const badge = btn.querySelector('.tab-count');
+                if (cat === 'summary') {
+                    badge.textContent = `${remainingUniqueTypes}`;
+                } else if (cats[cat]) {
+                    badge.textContent = `${cats[cat].done}/${cats[cat].total}`;
+                }
+            });
+
+            // Active Category Banner
+            if (activeCategory === 'summary') {
+                const totalRem = aggregated.reduce((acc, cur) => acc + cur.remaining, 0);
+                document.getElementById('catBannerTitle').textContent = 'Ringkasan Total Kulit & Bahan';
+                document.getElementById('catBannerCount').textContent = `(${totalRem} total bahan tersisa dari ${remainingUniqueTypes} jenis hewan)`;
+                document.getElementById('catProgressBar').style.width = `${pct}%`;
+            } else {
+                const activeCatInfo = cats[activeCategory] || cats.all;
+                const catPct = activeCatInfo.total > 0 ? Math.round((activeCatInfo.done / activeCatInfo.total) * 100) : 0;
+                document.getElementById('catBannerTitle').textContent = activeCatInfo.label;
+                document.getElementById('catBannerCount').textContent = `(${activeCatInfo.done} / ${activeCatInfo.total} item siap dibuat • ${catPct}%)`;
+                document.getElementById('catProgressBar').style.width = `${catPct}%`;
+            }
+        }
+
+        // Render tampilan utama
+        function render() {
+            updateStats();
+            const grid = document.getElementById('peltGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            // Tampilan Khusus: Ringkasan Total Kulit
+            if (activeCategory === 'summary') {
+                const list = getAggregatedRemainingMaterials().filter(m => {
+                    if (activeStatus === 'pending' && m.remaining === 0) return false;
+                    if (activeStatus === 'completed' && m.remaining > 0) return false;
+                    if (searchQuery.trim() !== '') {
+                        const q = searchQuery.toLowerCase();
+                        return m.name.toLowerCase().includes(q) || m.usedIn.some(u => u.toLowerCase().includes(q));
+                    }
+                    return true;
+                });
+
+                if (list.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+                emptyState.classList.add('hidden');
+
+                grid.innerHTML = list.map(m => {
+                    const isDone = m.remaining === 0;
+                    const collected = m.totalNeeded - m.remaining;
+                    return `
+                        <div class="parchment-card rounded-xl p-4 flex flex-col justify-between transition ${isDone ? 'completed-card' : 'hover:border-rdrRed'}">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-serifTitle font-bold text-base text-ink ${isDone ? 'line-through decoration-rdrRed/70' : ''}">
+                                        ${m.name}
+                                    </h3>
+                                    <p class="text-xs text-leather mt-1">
+                                        Terkumpul: <span class="font-bold text-ink">${collected} / ${m.totalNeeded}</span>
+                                    </p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded text-xs font-bold flex-shrink-0 ${
+                                    isDone ? 'bg-[#4A5D23] text-parchment' : 'bg-rdrRed text-parchment'
+                                }">
+                                    ${isDone ? '<i class="fa-solid fa-check mr-1"></i> Lengkap' : `Kurang ${m.remaining}x`}
+                                </span>
+                            </div>
+                            ${m.usedIn.length > 0 ? `
+                                <div class="mt-3 pt-2.5 border-t border-leather/20">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-leatherLight mb-1">Dibutuhkan Untuk:</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${m.usedIn.map(u => `<span class="text-[11px] bg-leather/10 border border-leather/25 text-ink px-2 py-0.5 rounded">${u}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            // Tampilan Normal: Kartu Item Kerajinan
+            const filtered = CRAFT_DATA.filter(item => {
+                if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+
+                const isDone = isItemComplete(item);
+                if (activeStatus === 'completed' && !isDone) return false;
+                if (activeStatus === 'pending' && isDone) return false;
+
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const matchItem =
+                        item.name.toLowerCase().includes(q) ||
+                        item.idName.toLowerCase().includes(q) ||
+                        item.vendor.toLowerCase().includes(q) ||
+                        item.note.toLowerCase().includes(q);
+                    const matchMat = item.materials.some(m => m.name.toLowerCase().includes(q));
+                    if (!matchItem && !matchMat) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const catLabelMap = {
+                satchel: 'Satchel',
+                camp: 'Camp Upgrade',
+                legendary: 'Legendaris',
+                trapper: 'Trapper'
+            };
+
+            grid.innerHTML = filtered.map(item => {
+                const isDone = isItemComplete(item);
+                const matStat = getItemMaterialStats(item);
+                const isLegendary = item.category === 'legendary';
+
+                const materialsHtml = item.materials.map(m => {
+                    const c = Math.min(getMatCount(item.id, m.key), m.qty);
+                    const mDone = c >= m.qty;
+                    return `
+                        <div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-md border ${
+                            mDone ? 'bg-[#4A5D23]/10 border-[#4A5D23]/30' : 'bg-white/50 border-leather/20'
+                        }">
+                            <button onclick="toggleMatComplete('${item.id}', '${m.key}', ${m.qty})" class="flex items-center gap-2 text-left flex-1 min-w-0">
+                                <span class="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
+                                    mDone ? 'bg-[#4A5D23] border-[#4A5D23] text-parchment' : 'bg-white border-leather/60'
+                                }">
+                                    ${mDone ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+                                </span>
+                                <span class="text-xs font-medium text-ink truncate ${mDone ? 'line-through opacity-70' : ''}" title="${m.name}">
+                                    ${m.qty}x ${m.name}
+                                </span>
+                            </button>
+                            ${m.qty > 1 ? `
+                                <div class="flex items-center gap-1 flex-shrink-0">
+                                    <button onclick="updateMatCount('${item.id}', '${m.key}', -1, ${m.qty})" 
+                                        class="w-5 h-5 rounded bg-parchment border border-leather/40 text-ink text-[10px] font-bold hover:bg-rdrRed hover:text-parchment transition flex items-center justify-center ${c === 0 ? 'opacity-40 cursor-not-allowed' : ''}"
+                                        ${c === 0 ? 'disabled' : ''}>-</button>
+                                    <span class="text-[11px] font-bold text-ink w-7 text-center">${c}/${m.qty}</span>
+                                    <button onclick="updateMatCount('${item.id}', '${m.key}', 1, ${m.qty})" 
+                                        class="w-5 h-5 rounded bg-parchment border border-leather/40 text-ink text-[10px] font-bold hover:bg-[#4A5D23] hover:text-parchment transition flex items-center justify-center ${mDone ? 'opacity-40 cursor-not-allowed' : ''}"
+                                        ${mDone ? 'disabled' : ''}>+</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="parchment-card rounded-xl p-4 flex flex-col justify-between transition duration-200 ${isDone ? 'completed-card' : 'hover:border-rdrRed'}">
+                        <div>
+                            <!-- Header Kartu -->
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="flex items-start gap-2.5">
+                                    <button onclick="toggleCraftComplete('${item.id}')" 
+                                        class="mt-0.5 w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${
+                                            isDone 
+                                            ? 'bg-[#4A5D23] border-[#4A5D23] text-parchment' 
+                                            : 'bg-white/70 border-leather hover:border-rdrRed'
+                                        }" title="${isDone ? 'Batal tandai semua' : 'Tandai semua bahan lengkap'}">
+                                        ${isDone ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                                    </button>
+                                    <div>
+                                        <h3 class="font-serifTitle font-bold text-base leading-tight text-ink ${isDone ? 'line-through decoration-rdrRed/70' : ''}">
+                                            ${item.name}
+                                        </h3>
+                                        <p class="text-xs font-semibold text-leatherLight">${item.idName}</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold shadow-sm ${
+                                        isLegendary 
+                                        ? 'bg-gradient-to-r from-[#8B6508] to-[#C5A059] text-ink' 
+                                        : 'bg-rdrRed text-parchment'
+                                    }">
+                                        ${isLegendary ? '<i class="fa-solid fa-crown mr-1"></i>' : ''}${item.vendor}
+                                    </span>
+                                    <span class="text-[10px] uppercase tracking-wider font-bold text-leather/70">${catLabelMap[item.category]}</span>
+                                </div>
+                            </div>
+
+                            <!-- Catatan -->
+                            <p class="text-xs text-leather mb-3 leading-relaxed ml-8">
+                                <i class="fa-solid fa-circle-info text-rdrRedDark/80 mr-1"></i>${item.note}
+                            </p>
+
+                            <!-- Daftar Kulit / Bahan yang Dibutuhkan -->
+                            <div class="bg-leather/5 rounded-lg p-2.5 border border-leather/20">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-leatherDark">
+                                        <i class="fa-solid fa-paw mr-1 text-rdrRed"></i> Daftar Kulit / Bahan
+                                    </span>
+                                    <span class="text-[11px] font-bold ${isDone ? 'text-[#3A4D18]' : 'text-rdrRed'}">
+                                        ${matStat.done}/${matStat.total} Terkumpul
+                                    </span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    ${materialsHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Status Otomatis -->
+                        <div class="mt-3 pt-2.5 border-t border-leather/20 flex items-center justify-between">
+                            <span class="text-xs font-bold ${isDone ? 'text-[#3A4D18]' : 'text-leatherLight'}">
+                                ${isDone 
+                                    ? '<i class="fa-solid fa-circle-check mr-1"></i> Siap Dibuat / Selesai' 
+                                    : '<i class="fa-regular fa-clock mr-1"></i> Belum Lengkap'}
+                            </span>
+                            <button onclick="toggleCraftComplete('${item.id}')" 
+                                class="px-2.5 py-1 rounded text-[11px] font-bold transition ${
+                                    isDone 
+                                    ? 'bg-[#4A5D23]/15 text-[#3A4D18] border border-[#4A5D23]/40 hover:bg-rdrRed/15 hover:text-rdrRed' 
+                                    : 'bg-leather/15 text-leather border border-leather/30 hover:bg-rdrRed hover:text-parchment'
+                                }">
+                                ${isDone ? 'Batal Semua' : 'Centang Semua'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('tab-inactive');
+                });
+                btn.classList.add('tab-active');
+                btn.classList.remove('tab-inactive');
+                activeCategory = btn.dataset.category;
+                render();
+            });
+        });
+
+        document.querySelectorAll('.status-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.status-btn').forEach(b => {
+                    b.classList.remove('bg-rdrRed', 'text-parchment');
+                    b.classList.add('text-parchmentDark');
+                });
+                btn.classList.add('bg-rdrRed', 'text-parchment');
+                btn.classList.remove('text-parchmentDark');
+                activeStatus = btn.dataset.status;
+                render();
+            });
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearch.classList.toggle('hidden', searchQuery === '');
+            render();
+        });
+
+        clearSearch.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearch.classList.add('hidden');
+            searchInput.focus();
+            render();
+        });
+
+        // Modal Reset
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('btnReset').addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+        });
+        document.getElementById('cancelReset').addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+        });
+        document.getElementById('confirmReset').addEventListener('click', () => {
+            matProgress = {};
+            saveProgress();
+            resetModal.classList.add('hidden');
+            render();
+        });
+
+        // Inisialisasi
+        loadProgress();
+        render();
+    </script>
+</body>
+</html>

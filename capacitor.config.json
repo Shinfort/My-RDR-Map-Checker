@@ -1,0 +1,10 @@
+{
+  "appId": "com.rdr2.peltledger",
+  "appName": "RDR2 Ledger",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1A120B",
+    "preferredContentMode": "mobile"
+  }
+}
