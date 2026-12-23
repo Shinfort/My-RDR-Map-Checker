@@ -1,7 +1,7 @@
 {
-  "name": "RDR2 Pelt Ledger & Map",
-  "short_name": "RDR2 Ledger",
-  "description": "Checklist kulit hewan, Satchel, Camp, Legendaris, Trapper, dan Peta Asli RDR 2 untuk iPhone.",
+  "name": "Pelt Ledger",
+  "short_name": "Pelt Ledger",
+  "description": "Checklist kulit hewan, Red Dead Map, Resep Crafting, Lore, Treasure Hunt, Senjata Legendaris & Easter Egg.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
@@ -18,11 +18,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

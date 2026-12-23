@@ -1,6 +1,6 @@
 {
   "appId": "com.rdr2.peltledger",
-  "appName": "RDR2 Ledger",
+  "appName": "Pelt Ledger",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

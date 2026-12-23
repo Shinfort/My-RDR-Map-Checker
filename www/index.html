@@ -3,16 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>RDR2 Pelt Ledger & Map</title>
+    <title>Pelt Ledger</title>
 
-    <!-- iPhone / iOS PWA Meta Tags -->
+    <!-- iOS / App Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="RDR2 Ledger">
+    <meta name="apple-mobile-web-app-title" content="Pelt Ledger">
     <meta name="theme-color" content="#1A120B">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-    <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -25,7 +24,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Leaflet CSS & JS for Original RDR 2 Map -->
+    <!-- Leaflet CSS & JS for Red Dead Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
@@ -57,8 +56,6 @@
         :root {
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
-            --sal: env(safe-area-inset-left, 0px);
-            --sar: env(safe-area-inset-right, 0px);
         }
 
         * {
@@ -91,7 +88,7 @@
 
         .ios-tabbar {
             padding-bottom: max(8px, var(--sab));
-            background: rgba(20, 12, 8, 0.9);
+            background: rgba(20, 12, 8, 0.92);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
         }
@@ -117,7 +114,6 @@
             scrollbar-width: none;
         }
 
-        /* Leaflet Map Styling matching RDR2 Map Parchment Background */
         #rdr2Map {
             width: 100%;
             height: 100%;
@@ -148,7 +144,6 @@
             border-radius: 9999px;
             border: 2px solid #F4EBD0;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-            transition: transform 0.15s ease;
         }
         .rdr-pin-legendary {
             background: linear-gradient(135deg, #C5A059, #8B6508);
@@ -168,12 +163,16 @@
             color: #C5A059;
             border-color: #C5A059;
         }
+        .rdr-pin-secret {
+            background: #6D28D9;
+            color: #FDE68A;
+            border-color: #FDE68A;
+        }
         .rdr-pin-custom {
             background: #1D4ED8;
             color: #FFFFFF;
         }
 
-        /* Bottom Sheet Animation */
         .sheet-panel {
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             padding-bottom: max(18px, var(--sab));
@@ -190,7 +189,6 @@
 
         <!-- ==================== TAB 1: CHECKLIST ==================== -->
         <section id="view-checklist" class="view-section flex-1 flex flex-col overflow-hidden">
-            <!-- Sticky iOS Header -->
             <header class="ios-header bg-gradient-to-b from-[#2A0404] via-[#1A120B] to-[#1A120B] border-b border-rdrRed/70 px-4 pb-3 shadow-xl flex-shrink-0 z-20">
                 <div class="max-w-3xl mx-auto">
                     <div class="flex items-center justify-between gap-2">
@@ -198,7 +196,7 @@
                             <h1 class="font-western text-xl text-rdrRed tracking-wider flex items-center gap-2">
                                 <i class="fa-solid fa-skull-crossbones text-goldAccent text-lg"></i>
                                 <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#D32F2F] via-[#FF5252] to-[#C5A059]">
-                                    RDR2 Pelt Ledger
+                                    Pelt Ledger
                                 </span>
                             </h1>
                             <p class="text-[11px] text-parchmentDark/75 font-serifTitle">
@@ -206,7 +204,7 @@
                             </p>
                         </div>
                         <button onclick="switchTab('map')" class="px-3 py-1.5 rounded-full bg-leather/90 border border-goldAccent/50 text-goldAccent text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
-                            <i class="fa-solid fa-map"></i> Peta RDR2
+                            <i class="fa-solid fa-map"></i> Red Dead Map
                         </button>
                     </div>
 
@@ -223,28 +221,28 @@
                         </div>
                     </div>
 
-                    <!-- Horizontal Category Pills (iOS Scrollable) -->
+                    <!-- Horizontal Category Pills -->
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5 pb-0.5" id="categoryTabs">
-                        <button data-category="all" class="cat-pill active-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
+                        <button data-category="all" class="cat-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
                             <span>Semua</span>
                             <span class="pill-count opacity-85 text-[10px]">0/0</span>
                         </button>
-                        <button data-category="satchel" class="cat-pill inactive-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
+                        <button data-category="satchel" class="cat-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
                             <i class="fa-solid fa-bag-shopping"></i>
                             <span>Satchel</span>
                             <span class="pill-count opacity-85 text-[10px]">0/0</span>
                         </button>
-                        <button data-category="camp" class="cat-pill inactive-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
+                        <button data-category="camp" class="cat-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
                             <i class="fa-solid fa-campground"></i>
                             <span>Camp</span>
                             <span class="pill-count opacity-85 text-[10px]">0/0</span>
                         </button>
-                        <button data-category="legendary" class="cat-pill inactive-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
+                        <button data-category="legendary" class="cat-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
                             <i class="fa-solid fa-crown"></i>
                             <span>Legendaris</span>
                             <span class="pill-count opacity-85 text-[10px]">0/0</span>
                         </button>
-                        <button data-category="trapper" class="cat-pill inactive-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
+                        <button data-category="trapper" class="cat-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5">
                             <i class="fa-solid fa-hat-cowboy"></i>
                             <span>Trapper</span>
                             <span class="pill-count opacity-85 text-[10px]">0/0</span>
@@ -253,10 +251,8 @@
                 </div>
             </header>
 
-            <!-- Scrollable Checklist Body -->
-            <div class="flex-1 overflow-y-auto px-4 pt-3 pb-6" id="checklistScrollArea">
+            <div class="flex-1 overflow-y-auto px-4 pt-3 pb-6">
                 <div class="max-w-3xl mx-auto">
-                    <!-- Search + Status Segmented Control -->
                     <div class="flex flex-col sm:flex-row gap-2 mb-3">
                         <div class="relative flex-1">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-leatherLight text-xs"></i>
@@ -273,16 +269,13 @@
                         </div>
                     </div>
 
-                    <!-- Mini Category Banner -->
                     <div class="mb-3 bg-leather/45 border border-goldAccent/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                         <span id="catBannerTitle" class="font-serifTitle text-xs font-bold text-parchment truncate">Semua Item</span>
                         <span id="catBannerCount" class="text-[11px] text-goldAccent font-semibold flex-shrink-0">0/0 siap</span>
                     </div>
 
-                    <!-- Cards Grid -->
                     <div id="peltGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
-                    <!-- Empty State -->
                     <div id="emptyState" class="hidden text-center py-12 px-4 bg-[#2C1E16]/50 rounded-2xl border border-dashed border-leatherLight mt-3">
                         <i class="fa-solid fa-feather-pointed text-3xl text-goldAccent/60 mb-2"></i>
                         <p class="font-serifTitle text-base text-parchment">Tidak ada catatan yang cocok.</p>
@@ -292,23 +285,22 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: PETA ASLI RDR 2 ==================== -->
+        <!-- ==================== TAB 2: RED DEAD MAP ==================== -->
         <section id="view-map" class="view-section hidden flex-1 relative overflow-hidden">
             <div id="rdr2Map"></div>
 
-            <!-- Floating Top Controls on Map (Safe-Area Aware) -->
+            <!-- Floating Top Controls on Map -->
             <div class="absolute top-0 left-0 right-0 z-[400] pointer-events-none px-3" style="padding-top: max(10px, var(--sat));">
                 <div class="max-w-3xl mx-auto flex flex-col gap-2">
-                    <!-- Title + Action Buttons -->
                     <div class="flex items-center justify-between gap-2 pointer-events-auto">
                         <div class="bg-[#1A120B]/85 backdrop-blur-md border border-goldAccent/50 rounded-full px-3.5 py-1.5 shadow-lg flex items-center gap-2">
                             <i class="fa-solid fa-compass text-goldAccent text-sm"></i>
-                            <span class="font-serifTitle text-xs font-bold text-parchment">Peta Asli RDR 2</span>
+                            <span class="font-serifTitle text-xs font-bold text-parchment">Red Dead Map</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button id="btnAddPinMode" onclick="toggleAddPinMode()" class="bg-[#1A120B]/85 backdrop-blur-md border border-goldAccent/50 text-parchment px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5 active:scale-95 transition">
                                 <i class="fa-solid fa-location-dot text-blue-400"></i>
-                                <span id="addPinLabel">+ Pin</span>
+                                <span>+ Pin</span>
                             </button>
                             <button onclick="resetMapView()" class="w-8 h-8 bg-[#1A120B]/85 backdrop-blur-md border border-goldAccent/50 text-goldAccent rounded-full shadow-lg flex items-center justify-center active:scale-95 transition" title="Pusatkan Peta">
                                 <i class="fa-solid fa-crosshairs text-xs"></i>
@@ -320,12 +312,12 @@
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto pb-1">
                         <button data-mapfilter="all" class="map-filter-btn bg-rdrRed text-parchment border border-goldAccent px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">Semua Pin</button>
                         <button data-mapfilter="legendary" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">👑 Legendaris</button>
-                        <button data-mapfilter="habitat" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">🐾 Habitat 3★</button>
+                        <button data-mapfilter="habitat" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">🐾 Semua Habitat</button>
+                        <button data-mapfilter="secret" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">🗺️ Harta & Rahasia</button>
                         <button data-mapfilter="trapper" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">🤠 Trapper</button>
                         <button data-mapfilter="custom" class="map-filter-btn bg-[#1A120B]/85 text-parchment border border-leatherLight px-3 py-1 rounded-full text-[11px] font-bold shadow flex-shrink-0">📍 Pin Saya</button>
                     </div>
 
-                    <!-- Add-pin instruction banner -->
                     <div id="addPinBanner" class="hidden pointer-events-auto bg-blue-900/90 backdrop-blur-md border border-blue-400 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-lg flex items-center justify-between">
                         <span><i class="fa-solid fa-hand-pointer mr-1.5"></i>Ketuk titik mana saja di peta untuk menaruh pin.</span>
                         <button onclick="toggleAddPinMode(false)" class="underline font-bold ml-2">Batal</button>
@@ -333,14 +325,14 @@
                 </div>
             </div>
 
-            <!-- iOS Bottom Sheet for Selected Map Pin -->
+            <!-- Bottom Sheet for Selected Map Pin -->
             <div id="mapSheet" class="sheet-panel sheet-hidden absolute bottom-0 left-0 right-0 z-[500] bg-[#1A120B]/95 backdrop-blur-xl border-t-2 border-goldAccent rounded-t-2xl px-4 pt-3 shadow-2xl max-h-[60vh] overflow-y-auto">
                 <div class="w-10 h-1 bg-leatherLight rounded-full mx-auto mb-3"></div>
                 <div id="mapSheetContent" class="max-w-2xl mx-auto"></div>
             </div>
         </section>
 
-        <!-- ==================== TAB 3: RINGKASAN TOTAL KULIT ==================== -->
+        <!-- ==================== TAB 3: RINGKASAN ==================== -->
         <section id="view-summary" class="view-section hidden flex-1 flex flex-col overflow-hidden">
             <header class="ios-header bg-gradient-to-b from-[#2A0404] via-[#1A120B] to-[#1A120B] border-b border-rdrRed/70 px-4 pb-3 shadow-xl flex-shrink-0">
                 <div class="max-w-3xl mx-auto">
@@ -369,55 +361,111 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 4: LAINNYA & PENGATURAN IPHONE ==================== -->
+        <!-- ==================== TAB 4: PANDUAN (RESEP, HARTA/SENJATA, LORE, EASTER EGGS) ==================== -->
+        <section id="view-guide" class="view-section hidden flex-1 flex flex-col overflow-hidden">
+            <header class="ios-header bg-gradient-to-b from-[#2A0404] via-[#1A120B] to-[#1A120B] border-b border-rdrRed/70 px-4 pb-3 shadow-xl flex-shrink-0">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="font-western text-xl text-goldAccent tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Panduan & Ensiklopedia
+                    </h2>
+                    <p class="text-[11px] text-parchmentDark/80 mt-0.5">Resep Crafting, Harta & Senjata, Lore, Story, Side Quest & Easter Egg</p>
+
+                    <!-- Guide Sub-tabs -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5 pb-0.5" id="guideSubTabs">
+                        <button data-guide="recipes" onclick="switchGuideTab('recipes')" class="guide-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition">
+                            🧪 Resep Crafting
+                        </button>
+                        <button data-guide="treasure" onclick="switchGuideTab('treasure')" class="guide-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition">
+                            💰 Harta & Senjata
+                        </button>
+                        <button data-guide="lore" onclick="switchGuideTab('lore')" class="guide-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition">
+                            📜 Lore, Story & Quest
+                        </button>
+                        <button data-guide="easter" onclick="switchGuideTab('easter')" class="guide-pill flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition">
+                            👽 Easter Egg
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto px-4 pt-3 pb-6">
+                <div class="max-w-3xl mx-auto">
+                    <!-- Guide Search & Optional Sub-Filter -->
+                    <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-leatherLight text-xs"></i>
+                            <input type="search" id="guideSearch" placeholder="Cari resep, senjata, harta, quest, atau easter egg..."
+                                class="w-full pl-8 pr-3 py-2 rounded-xl bg-parchment text-ink placeholder-leatherLight/70 border border-leatherLight focus:outline-none text-sm font-medium">
+                        </div>
+                        <select id="recipeCatFilter" class="bg-[#2C1E16] text-parchment border border-leatherLight rounded-xl px-3 py-2 text-xs font-bold focus:outline-none">
+                            <option value="all">Semua Resep</option>
+                            <option value="food">🍖 Makanan</option>
+                            <option value="human_med">💊 Obat Manusia</option>
+                            <option value="horse_med">🐎 Obat Kuda</option>
+                            <option value="ammo">🔫 Amunisi & Lempar</option>
+                        </select>
+                    </div>
+
+                    <div id="guideContent" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: LAINNYA (BACKUP & SINKRONISASI WEBSITE) ==================== -->
         <section id="view-settings" class="view-section hidden flex-1 flex flex-col overflow-hidden">
             <header class="ios-header bg-gradient-to-b from-[#2A0404] via-[#1A120B] to-[#1A120B] border-b border-rdrRed/70 px-4 pb-3 shadow-xl flex-shrink-0">
                 <div class="max-w-3xl mx-auto">
                     <h2 class="font-western text-xl text-goldAccent tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-gear"></i> Pengaturan & Info iPhone
+                        <i class="fa-solid fa-gear"></i> Pengaturan & Sinkronisasi
                     </h2>
-                    <p class="text-xs text-parchmentDark/80 mt-0.5">Instalasi PWA, Backup Progres & Reset Data</p>
+                    <p class="text-xs text-parchmentDark/80 mt-0.5">Backup Progres, Sinkronisasi Website & Reset Data</p>
                 </div>
             </header>
 
             <div class="flex-1 overflow-y-auto px-4 pt-4 pb-8">
                 <div class="max-w-2xl mx-auto space-y-4">
-                    <!-- Install on iPhone Card -->
+                    <!-- Sync & Backup Card -->
                     <div class="parchment-card rounded-2xl p-4 text-ink">
                         <div class="flex items-center gap-2.5 mb-2">
-                            <div class="w-9 h-9 rounded-xl bg-rdrRed text-parchment flex items-center justify-center text-lg">
-                                <i class="fa-brands fa-apple"></i>
+                            <div class="w-9 h-9 rounded-xl bg-rdrRed text-parchment flex items-center justify-center text-base">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
                             <div>
-                                <h3 class="font-serifTitle font-bold text-base text-rdrRedDark">Pasang Sebagai Aplikasi iPhone</h3>
-                                <p class="text-[11px] text-leather">Agar berjalan layar penuh & tersimpan di Home Screen</p>
+                                <h3 class="font-serifTitle font-bold text-base text-rdrRedDark">Backup & Sinkronisasi Website</h3>
+                                <p class="text-[11px] text-leather">Format JSON standar (`pelt-ledger-sync-v1`) untuk sinkron ke website</p>
                             </div>
                         </div>
-                        <ol class="text-xs text-leather space-y-1.5 list-decimal list-inside leading-relaxed mt-2">
-                            <li>Buka aplikasi ini menggunakan browser <strong>Safari</strong> di iPhone.</li>
-                            <li>Ketuk tombol <strong>Share</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) di bagian bawah layar Safari.</li>
-                            <li>Pilih <strong>"Add to Home Screen"</strong> (Tambah ke Layar Utama).</li>
-                            <li>Buka ikon <strong>RDR2 Ledger</strong> dari Home Screen. Peta yang sudah pernah dibuka otomatis tersimpan untuk mode offline!</li>
-                        </ol>
-                    </div>
 
-                    <!-- Backup & Restore -->
-                    <div class="bg-[#2C1E16] border border-leatherLight rounded-2xl p-4">
-                        <h3 class="font-serifTitle font-bold text-sm text-goldAccent mb-1">
-                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Backup & Pulihkan Progres
-                        </h3>
-                        <p class="text-xs text-parchmentDark/75 mb-3">
-                            Simpan salinan progres checklist & pin peta Anda ke file JSON agar aman.
+                        <p class="text-xs text-leather mb-3 leading-relaxed">
+                            Mencakup seluruh progres <strong>Checklist Kulit</strong>, <strong>Pin Kustom Red Dead Map</strong>, serta progres <strong>Harta Karun & Senjata Legendaris</strong>.
                         </p>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-goldAccent text-ink font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
-                                <i class="fa-solid fa-download"></i> Export Backup
+
+                        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                            <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl bg-goldAccent text-ink font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+                                <i class="fa-solid fa-download"></i> Export File JSON
                             </button>
-                            <label class="py-2.5 px-3 rounded-xl bg-leather border border-goldAccent/50 text-parchment font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
-                                <i class="fa-solid fa-upload"></i> Import Backup
+                            <label class="py-2.5 px-3 rounded-xl bg-leather text-parchment font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow">
+                                <i class="fa-solid fa-upload"></i> Import File JSON
                                 <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
                             </label>
                         </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="copySyncCode()" class="py-2.5 px-3 rounded-xl bg-white/80 border border-leather/40 text-ink font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-copy text-rdrRed"></i> Salin Kode Sync
+                            </button>
+                            <button onclick="openPasteSyncModal()" class="py-2.5 px-3 rounded-xl bg-white/80 border border-leather/40 text-ink font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-paste text-rdrRed"></i> Tempel Kode Sync
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Statistik Singkat -->
+                    <div class="bg-[#2C1E16] border border-leatherLight rounded-2xl p-4">
+                        <h3 class="font-serifTitle font-bold text-sm text-goldAccent mb-2">
+                            <i class="fa-solid fa-chart-pie mr-1.5"></i> Statistik Tersimpan
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2 text-center" id="settingsStatsBox"></div>
                     </div>
 
                     <!-- Reset Section -->
@@ -438,24 +486,28 @@
 
     </div>
 
-    <!-- ==================== iOS BOTTOM TAB BAR ==================== -->
+    <!-- ==================== iOS BOTTOM TAB BAR (5 TABS) ==================== -->
     <nav class="ios-tabbar border-t border-leatherLight/60 flex-shrink-0 z-40">
-        <div class="max-w-3xl mx-auto grid grid-cols-4 pt-1.5">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 pt-1.5">
             <button data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab flex flex-col items-center justify-center py-1 text-goldAccent transition">
-                <i class="fa-solid fa-list-check text-lg"></i>
+                <i class="fa-solid fa-list-check text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">Checklist</span>
             </button>
             <button data-tab="map" onclick="switchTab('map')" class="nav-tab flex flex-col items-center justify-center py-1 text-parchmentDark/60 transition">
-                <i class="fa-solid fa-map-location-dot text-lg"></i>
-                <span class="text-[10px] font-semibold mt-0.5">Peta RDR2</span>
+                <i class="fa-solid fa-map-location-dot text-base"></i>
+                <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full px-0.5">Red Dead Map</span>
             </button>
             <button data-tab="summary" onclick="switchTab('summary')" class="nav-tab flex flex-col items-center justify-center py-1 text-parchmentDark/60 transition relative">
-                <i class="fa-solid fa-clipboard-list text-lg"></i>
+                <i class="fa-solid fa-clipboard-list text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">Ringkasan</span>
-                <span id="summaryTabBadge" class="absolute top-0.5 right-1/4 bg-rdrRed text-parchment text-[9px] font-bold px-1.5 rounded-full">0</span>
+                <span id="summaryTabBadge" class="absolute top-0 right-2 bg-rdrRed text-parchment text-[9px] font-bold px-1.5 rounded-full">0</span>
+            </button>
+            <button data-tab="guide" onclick="switchTab('guide')" class="nav-tab flex flex-col items-center justify-center py-1 text-parchmentDark/60 transition">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Panduan</span>
             </button>
             <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab flex flex-col items-center justify-center py-1 text-parchmentDark/60 transition">
-                <i class="fa-solid fa-gear text-lg"></i>
+                <i class="fa-solid fa-gear text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">Lainnya</span>
             </button>
         </div>
@@ -491,12 +543,26 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL PASTE SYNC CODE ==================== -->
+    <div id="pasteSyncModal" class="hidden fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="parchment-card rounded-2xl max-w-md w-full p-5 text-ink shadow-2xl border-2 border-goldAccent">
+            <h3 class="font-serifTitle font-bold text-base text-rdrRedDark mb-1.5">
+                <i class="fa-solid fa-paste mr-1.5"></i> Tempel Kode Sinkronisasi
+            </h3>
+            <p class="text-[11px] text-leather mb-2.5">Tempel teks JSON hasil export dari website atau perangkat lain:</p>
+            <textarea id="pasteSyncInput" rows="5" placeholder='{"schema":"pelt-ledger-sync-v1", ...}' class="w-full px-3 py-2 rounded-xl bg-white border border-leatherLight text-[11px] font-mono mb-4 focus:outline-none"></textarea>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closePasteSyncModal()" class="py-2.5 rounded-xl font-bold text-xs bg-leather/20 text-leather">Batal</button>
+                <button onclick="applySyncCode()" class="py-2.5 rounded-xl font-bold text-xs bg-rdrRed text-parchment shadow">Pulihkan Data</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================
-        // 1. DATABASE ITEM KERAJINAN (Sesuai checklist_kulit_hewan_rdr2.html)
+        // 1. DATABASE CHECKLIST KULIT & KERAJINAN
         // ============================================================
         const CRAFT_DATA = [
-            // === SATCHELS (PEARSON) ===
             {
                 id: 'sat_tonics',
                 category: 'satchel',
@@ -504,6 +570,7 @@
                 name: 'Tonics Satchel',
                 idName: 'Tas Obat & Tonik',
                 note: 'Meningkatkan kapasitas penyimpanan tonik.',
+                mapPinId: 'hab_elk',
                 materials: [
                     { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
                     { key: 'perfect_buck_pelt', name: 'Perfect Buck Pelt (Kulit Rusa Jantan 3★)', qty: 1 },
@@ -517,6 +584,7 @@
                 name: 'Ingredients Satchel',
                 idName: 'Tas Bahan Masak & Herbal',
                 note: 'Gunakan Varmint Rifle untuk Badger & Small Game Arrow untuk Squirrel.',
+                mapPinId: 'hab_badger',
                 materials: [
                     { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
                     { key: 'perfect_badger_pelt', name: 'Perfect Badger Pelt (Kulit Luwak 3★)', qty: 1 },
@@ -586,14 +654,13 @@
                 name: 'Legend of the East Satchel',
                 idName: 'Tas Legenda Timur (Kapasitas 99)',
                 note: 'Syarat tambahan: Semua 6 Satchel sebelumnya harus sudah dibuat.',
+                mapPinId: 'hab_cougar',
                 materials: [
                     { key: 'perfect_deer_pelt', name: 'Perfect Deer Pelt (Kulit Rusa 3★)', qty: 1 },
                     { key: 'perfect_cougar_pelt', name: 'Perfect Cougar Pelt (Kulit Singa Gunung 3★)', qty: 1 },
                     { key: 'perfect_wolf_pelt', name: 'Perfect Wolf Pelt (Kulit Serigala 3★)', qty: 1 }
                 ]
             },
-
-            // === CAMP UPGRADES (PEARSON) ===
             {
                 id: 'camp_arthur',
                 category: 'camp',
@@ -601,6 +668,7 @@
                 name: "Arthur's Lodging Upgrades",
                 idName: 'Dekorasi Tenda Arthur',
                 note: 'Mencakup Alligator Skull, Boar Skin Rug, Wolf Skull, Pronghorn Leather, Cougar Chest & Ox Hide Rug.',
+                mapPinId: 'hab_ox_cow',
                 materials: [
                     { key: 'perfect_alligator_skin', name: 'Perfect Alligator Skin (Kulit Aligator 3★)', qty: 1 },
                     { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 4 },
@@ -617,6 +685,7 @@
                 name: 'Main Campfire Upgrades',
                 idName: 'Dekorasi Api Unggun Utama',
                 note: 'Mencakup Hanging Bones, Snake Skin Banjo, Log Seat Cover, Moose Antlers & Campfire Rug.',
+                mapPinId: 'hab_moose',
                 materials: [
                     { key: 'perfect_wolf_carcass', name: 'Perfect Wolf Carcass (Bangkai Serigala 3★)', qty: 2 },
                     { key: 'perfect_snake_skin', name: 'Perfect Snake Skin (Kulit Ular 3★)', qty: 2 },
@@ -633,6 +702,7 @@
                 name: 'Scout Campfire Upgrades',
                 idName: 'Dekorasi Api Unggun Pengintai',
                 note: 'Mencakup Fox, Wolf, dan Elk seat covers serta hanging hides.',
+                mapPinId: 'hab_fox',
                 materials: [
                     { key: 'perfect_wolf_pelt', name: 'Perfect Wolf Pelt (Kulit Serigala 3★)', qty: 1 },
                     { key: 'perfect_fox_pelt', name: 'Perfect Fox Pelt (Kulit Rubah 3★)', qty: 1 },
@@ -647,6 +717,7 @@
                 name: 'Chuckwagon & John’s Lodging',
                 idName: 'Gerobak Dapur & Tenda John',
                 note: 'Termasuk Pronghorn Skull, Boar Skin Rug & pelapis gerobak.',
+                mapPinId: 'hab_ram',
                 materials: [
                     { key: 'perfect_pronghorn_carcass', name: 'Perfect Pronghorn Carcass (Bangkai Pronghorn 3★)', qty: 1 },
                     { key: 'perfect_boar_pelt', name: 'Perfect Boar Pelt (Kulit Babi Hutan 3★)', qty: 4 },
@@ -654,8 +725,6 @@
                     { key: 'perfect_ram_carcass', name: 'Perfect Bighorn Ram Carcass (Domba Bighorn 3★)', qty: 1 }
                 ]
             },
-
-            // === LEGENDARY ANIMALS ===
             {
                 id: 'leg_bear',
                 category: 'legendary',
@@ -701,7 +770,7 @@
                 vendor: 'Trapper & Fence',
                 name: 'Legendary Bullgator',
                 idName: 'Aligator Raksasa Legendaris',
-                note: 'Tersedia setelah Chapter 4/6. Membuat Alligator Tooth Talisman & Death Roll Set.',
+                note: 'Tersedia setelah Chapter 6. Membuat Alligator Tooth Talisman & Death Roll Set.',
                 mapPinId: 'leg_alligator',
                 materials: [
                     { key: 'leg_gator_skin', name: 'Legendary Alligator Skin', qty: 1 },
@@ -812,8 +881,6 @@
                     { key: 'leg_pronghorn_horn', name: 'Legendary Pronghorn Horn (Tanduk)', qty: 1 }
                 ]
             },
-
-            // === TRAPPER GARMENT SETS & SADDLES ===
             {
                 id: 'trap_bear_hunter',
                 category: 'trapper',
@@ -890,6 +957,7 @@
                 name: 'Alligator Ranch Cutter Saddle',
                 idName: 'Pelana Kuda Aligator',
                 note: 'Sangat baik untuk ketahanan Health & Stamina kuda.',
+                mapPinId: 'hab_alligator',
                 materials: [
                     { key: 'perfect_alligator_skin', name: 'Perfect Alligator Skin (Kulit Aligator 3★)', qty: 1 }
                 ]
@@ -897,10 +965,10 @@
         ];
 
         // ============================================================
-        // 2. DATA PIN PETA ASLI RDR 2 (CRS.Simple bounds [-192, 0] to [0, 192])
+        // 2. RED DEAD MAP PINS (SEMUA HABITAT, LEGENDARIS, TRAPPER, HARTA & EASTER EGG)
         // ============================================================
         const MAP_PINS = [
-            // 12 Legendary Animals
+            // === 12 LEGENDARY ANIMALS ===
             { id: 'leg_bear', type: 'legendary', craftId: 'leg_bear', lat: -34, lng: 137, title: 'Legendary Bharati Grizzly Bear', region: "Grizzlies East • Utara O'Creagh's Run", tip: 'Terbuka saat/setelah misi Chapter 2 bersama Hosea.' },
             { id: 'leg_buck', type: 'legendary', craftId: 'leg_buck', lat: -54, lng: 78, title: 'Legendary Buck', region: 'Big Valley • Black Bone Forest', tip: 'Barat laut Strawberry. Wajib untuk Buck Antler Trinket!' },
             { id: 'leg_bison', type: 'legendary', craftId: 'leg_bison', lat: -24, lng: 88, title: 'Legendary White Bison', region: 'Ambarino • Lake Isabella', tip: 'Di tepi danau bersalju barat laut peta.' },
@@ -914,33 +982,151 @@
             { id: 'leg_wolf', type: 'legendary', craftId: 'leg_wolf', lat: -25, lng: 114, title: 'Legendary Wolf', region: 'Cotorra Springs • Barat Wapiti', tip: 'Area sumber air panas Cotorra Springs.' },
             { id: 'leg_pronghorn', type: 'legendary', craftId: 'leg_pronghorn', lat: -116, lng: 36, title: 'Legendary Pronghorn', region: 'Rio Bravo • New Austin (Epilogue)', tip: 'Timur Plainview, terbuka saat Epilogue.' },
 
-            // Key 3-Star Habitats
-            { id: 'hab_panther', type: 'habitat', craftId: 'sat_kit', lat: -95, lng: 126, title: 'Habitat Panther 3★', region: 'Hutan Selatan Braithwaite Manor', tip: 'Gunakan Predator Bait di persimpangan hutan Old Harry Fen.' },
-            { id: 'hab_iguana', type: 'habitat', craftId: 'sat_materials', lat: -84, lng: 118, title: 'Habitat Iguana 3★', region: 'Pulau Flat Iron Lake (Seberang Clemens Point)', tip: 'Naik perahu atau berenang dengan kuda yang staminanya penuh.' },
-            { id: 'hab_beaver', type: 'habitat', craftId: 'sat_valuables', lat: -63, lng: 74, title: 'Habitat Beaver 3★', region: 'Lake Owanjila (Barat Strawberry)', tip: 'Gunakan Varmint Rifle di tepian danau pagi/sore hari.' },
-            { id: 'hab_bison', type: 'habitat', craftId: 'sat_provisions', lat: -55, lng: 121, title: 'Habitat Bison 3★', region: 'The Heartlands (Barat Emerald Ranch)', tip: 'Gunakan Springfield/Bolt Action Rifle headshot.' },
+            // === SEMUA HABITAT HEWAN RDR2 ===
+            { id: 'hab_deer_buck', type: 'habitat', lat: -57, lng: 114, title: 'Habitat Deer & Buck 3★', region: 'The Heartlands • Sekitar Horseshoe Overlook', tip: 'Gunakan Springfield/Bolt Action Rifle atau Bow (Arrow biasa) tepat di kepala.' },
+            { id: 'hab_elk', type: 'habitat', craftId: 'sat_tonics', lat: -41, lng: 100, title: 'Habitat Elk 3★', region: 'Cattail Pond & Cumberland Forest', tip: 'Gunakan Rifle (Springfield/Rolling Block) headshot agar kulit tetap 3★.' },
+            { id: 'hab_badger', type: 'habitat', craftId: 'sat_ingredients', lat: -89, lng: 133, title: 'Habitat Badger 3★', region: 'Bolger Glade & Sekitar Riggs Station', tip: 'Aktif senja & malam hari. Wajib pakai Varmint Rifle.' },
+            { id: 'hab_squirrel', type: 'habitat', lat: -53, lng: 81, title: 'Habitat Squirrel 3★', region: 'Black Bone Forest & Roanoke Ridge', tip: 'Wajib pakai Bow + Small Game Arrow agar kualitas 3★ tidak rusak.' },
+            { id: 'hab_panther', type: 'habitat', craftId: 'sat_kit', lat: -95, lng: 126, title: 'Habitat Panther & Florida Panther 3★', region: 'Old Harry Fen • Selatan Braithwaite Manor', tip: 'Pasang Predator Bait di persimpangan hutan. Siapkan Rifle + Dead Eye.' },
+            { id: 'hab_bison', type: 'habitat', craftId: 'sat_provisions', lat: -55, lng: 121, title: 'Habitat American Bison 3★', region: 'The Heartlands • Barat Emerald Ranch', tip: 'Selalu bergerombol di padang rumput Heartlands & Great Plains.' },
+            { id: 'hab_raccoon', type: 'habitat', lat: -74, lng: 134, title: 'Habitat Raccoon 3★', region: 'Ringneck Creek • Lemoyne', tip: 'Paling banyak keluar malam hari. Gunakan Varmint Rifle.' },
+            { id: 'hab_boar', type: 'habitat', lat: -70, lng: 148, title: 'Habitat Wild Boar 3★', region: 'Bluewater Marsh & Scarlett Meadows', tip: 'Gunakan Rifle atau Bow + Improved Arrow.' },
+            { id: 'hab_iguana', type: 'habitat', craftId: 'sat_materials', lat: -84, lng: 118, title: 'Habitat Green Iguana 3★', region: 'Pulau Flat Iron Lake (Seberang Clemens Point)', tip: 'Naik perahu atau berenang. Gunakan Varmint Rifle.' },
+            { id: 'hab_beaver', type: 'habitat', craftId: 'sat_valuables', lat: -63, lng: 74, title: 'Habitat Beaver 3★', region: 'Lake Owanjila (Barat Strawberry)', tip: 'Muncul di tepian danau pagi & sore hari. Gunakan Varmint Rifle.' },
+            { id: 'hab_rabbit', type: 'habitat', lat: -60, lng: 109, title: 'Habitat Black-tailed Jackrabbit 3★', region: 'The Heartlands & Lemoyne', tip: 'Banyak di pinggir jalan. Wajib pakai Varmint Rifle.' },
+            { id: 'hab_cougar', type: 'habitat', craftId: 'sat_lote', lat: -48, lng: 68, title: 'Habitat Cougar 3★', region: 'Big Valley Barat (Dekat Trapper) & Utara Annesburg', tip: 'Sering menyergap di jalan dekat sungai Big Valley. Gunakan Rifle/Bow.' },
+            { id: 'hab_wolf', type: 'habitat', lat: -31, lng: 111, title: 'Habitat Timber & Gray Wolf 3★', region: 'Cotorra Springs, Cumberland Forest & Big Valley', tip: 'Menyerang berkelompok di malam hari. Pakai Rifle headshot.' },
+            { id: 'hab_alligator', type: 'habitat', craftId: 'trap_gator_saddle', lat: -78, lng: 144, title: 'Habitat American Alligator 3★', region: 'Bayou Nwa & Lagras', tip: 'Sangat melimpah di rawa Bayou Nwa. Gunakan Rifle/Improved Arrow.' },
+            { id: 'hab_pronghorn', type: 'habitat', lat: -62, lng: 127, title: 'Habitat Pronghorn 3★', region: 'The Heartlands & New Austin', tip: 'Berlari cepat di padang terbuka. Pakai Rifle headshot.' },
+            { id: 'hab_ox_cow', type: 'habitat', craftId: 'camp_arthur', lat: -61, lng: 132, title: 'Habitat Ox, Bull & Cow 3★', region: 'Emerald Ranch & Hill Haven Ranch', tip: 'Berburu di peternakan pada malam hari (pakai topeng/Lasso+Knife agar Honor aman).' },
+            { id: 'hab_sheep', type: 'habitat', lat: -59, lng: 131, title: 'Habitat Sheep 3★', region: 'Emerald Ranch & Kandang Valentine', tip: 'Gunakan Bow/Lasso pada malam hari di kandang domba Emerald Ranch.' },
+            { id: 'hab_snake', type: 'habitat', lat: -82, lng: 119, title: 'Habitat Snake 3★', region: 'Pulau Flat Iron Lake & Bayou Nwa', tip: 'Wajib pakai Bow + Small Game Arrow tepat di kepala ular.' },
+            { id: 'hab_moose', type: 'habitat', craftId: 'camp_main_fire', lat: -27, lng: 152, title: 'Habitat Western Moose 3★', region: 'Brandywine Drop, Lake Isabella & Cairn Lake', tip: 'Hewan paling langka! Gunakan Herbivore Bait di tepi air pagi hari.' },
+            { id: 'hab_fox', type: 'habitat', craftId: 'camp_scout_fire', lat: -76, lng: 128, title: 'Habitat Red & Gray Fox 3★', region: 'Scarlett Meadows & The Heartlands', tip: 'Gunakan Repeater (Lancaster/Evans) tepat di kepala.' },
+            { id: 'hab_ram', type: 'habitat', craftId: 'camp_chuckwagon', lat: -38, lng: 96, title: 'Habitat Bighorn Ram 3★', region: 'Cattail Pond & Tebing Grizzlies', tip: 'Gunakan Rifle/Bow tepat di kepala.' },
+            { id: 'hab_grizzly', type: 'habitat', lat: -46, lng: 86, title: 'Habitat Grizzly Bear 3★', region: 'Barat Laut Wallace Station & Grizzlies East', tip: 'Gunakan Rifle/Improved Arrow. Sering muncul di reruntuhan rumah barat Wallace.' },
+            { id: 'hab_blackbear', type: 'habitat', lat: -44, lng: 148, title: 'Habitat American Black Bear 3★', region: 'Roanoke Ridge & Big Valley', tip: 'Penakut & langsung lari saat melihat Arthur. Pakai Rifle.' },
+            { id: 'hab_small_night', type: 'habitat', lat: -67, lng: 124, title: 'Habitat Muskrat, Skunk & Opossum 3★', region: 'Tepi Sungai Ringneck Creek & Heartlands', tip: 'Muskrat di tepi sungai, Skunk & Opossum aktif malam hari (Varmint Rifle).' },
+            { id: 'hab_gila_armadillo', type: 'habitat', lat: -112, lng: 45, title: 'Habitat Armadillo, Gila Monster & Peccary 3★', region: 'Cholla Springs • New Austin (Epilogue)', tip: 'Eksklusif wilayah gurun New Austin. Pakai Varmint Rifle (Gila/Armadillo).' },
 
-            // Trapper Locations
+            // === TRAPPER LOCATIONS ===
             { id: 'trap_sd', type: 'trapper', lat: -83, lng: 149, title: 'Trapper — Saint Denis', region: 'Pasar Timur Saint Denis', tip: 'Lokasi Trapper permanen paling mudah dijangkau.' },
             { id: 'trap_riggs', type: 'trapper', lat: -69, lng: 95, title: 'Trapper — Riggs Station', region: 'Bukit Barat Daya Riggs Station', tip: 'Dekat perbatasan West Elizabeth & New Hanover.' },
             { id: 'trap_roanoke', type: 'trapper', lat: -39, lng: 156, title: 'Trapper — Roanoke Ridge', region: 'Barat Annesburg', tip: 'Dekat Elysian Pool & Legendary Beaver.' },
-            { id: 'trap_bigvalley', type: 'trapper', lat: -52, lng: 69, title: 'Trapper — Big Valley', region: 'Barat Laut Black Bone Forest', tip: 'Sangat dekat dengan lokasi Legendary Buck.' }
+            { id: 'trap_bigvalley', type: 'trapper', lat: -52, lng: 69, title: 'Trapper — Big Valley', region: 'Barat Laut Black Bone Forest', tip: 'Sangat dekat dengan lokasi Legendary Buck & Cougar.' },
+
+            // === HARTA KARUN, SENJATA & EASTER EGG ===
+            { id: 'sec_jackhall', type: 'secret', lat: -56, lng: 112, title: 'Harta: Jack Hall Gang (Awal)', region: 'Barat Flatneck Station (Maximo)', tip: 'Beli peta dari Maximo ($10) → Caliban\'s Seat → Cotorra Springs → O\'Creagh\'s Run (2 Gold Bars).' },
+            { id: 'sec_highstakes', type: 'secret', lat: -48, lng: 92, title: 'Harta: High Stakes (Awal)', region: 'Sekitar Wallace Station / Cumberland', tip: 'Temui pemburu harta acak → Cumberland Falls → Barrow Lagoon → Bacchus Station (3 Gold Bars).' },
+            { id: 'sec_poisonous', type: 'secret', lat: -30, lng: 94, title: 'Harta: Poisonous Trail (Awal)', region: 'Cairn Lake (Kabin Tua)', tip: 'Cairn Lake → Face Rock → Serpent Mound → Gua di belakang air terjun Elysian Pool (4 Gold Bars).' },
+            { id: 'sec_landmarks', type: 'secret', lat: -64, lng: 72, title: 'Harta: Landmarks of Riches (Awal)', region: 'Obelisk Barat Lake Owanjila', tip: 'Obelisk → Tiny Church → Mysterious Hill Home → Bolger Glade → Sundial Mt Shann (6 Gold Bars!).' },
+            { id: 'sec_vampire', type: 'secret', lat: -85, lng: 147, title: 'Easter Egg: Vampire of Saint Denis', region: 'Gang belakang Katedral Saint Denis', tip: 'Temukan 5 tulisan di tembok kota, lalu datang jam 00:00–01:00. Drop: Ornate Dagger!' },
+            { id: 'sec_ufo1', type: 'secret', lat: -56, lng: 134, title: 'Easter Egg: UFO Hani\'s Bethel', region: 'Utara Emerald Ranch (Kabin Kultus)', tip: 'Datang tepat jam 02:00 pagi di malam setengah bulan untuk melihat UFO melayang.' },
+            { id: 'sec_ghosttrain', type: 'secret', lat: -66, lng: 137, title: 'Easter Egg: Ghost Train', region: 'Rel Kereta Perbatasan Lemoyne (NW)', tip: 'Berkuda di sepanjang rel sekitar jam 03:00 pagi (hanya muncul 1 kali per save!).' },
+            { id: 'sec_strangeman', type: 'secret', lat: -79, lng: 141, title: 'Easter Egg: Strange Man\'s Cabin', region: 'Bayou Nwa (Bayall Edge)', tip: 'Lukisan di dalam kabin perlahan selesai seiring progres game. Lihat cermin saat selesai!' },
+            { id: 'sec_viking', type: 'secret', lat: -41, lng: 152, title: 'Senjata: Viking Hatchet & Helmet', region: 'Old Tomb • Roanoke Valley', tip: 'Di dalam makam batu kuno: dapatkan Viking Hatchet, Viking Helmet, dan Ancient Comb.' },
+            { id: 'sec_pirate', type: 'secret', lat: -91, lng: 142, title: 'Senjata: Broken Pirate Sword', region: 'Pulau Kecil Selatan Saint Denis', tip: 'Di bangkai perahu tua sebelah barat daya jembatan rel Saint Denis.' }
         ];
 
         // ============================================================
-        // 3. STATE & STORAGE
+        // 3. DATABASE PANDUAN: RESEP, HARTA, SENJATA, LORE, EASTER EGGS
+        // ============================================================
+        const RECIPES_DATA = [
+            // Makanan
+            { id: 'rec_minty_big', cat: 'food', name: 'Minty Big Game Meat', ing: '1x Big Game Meat + 1x Wild Mint', effect: 'Mengisi penuh & memberi Gold Health Core selama 24 jam game!' },
+            { id: 'rec_thyme_big', cat: 'food', name: 'Thyme Big Game Meat', ing: '1x Big Game Meat + 1x Creeping Thyme', effect: 'Mengisi penuh & memberi Gold Dead Eye Core selama 24 jam game!' },
+            { id: 'rec_oregano_big', cat: 'food', name: 'Oregano Big Game Meat', ing: '1x Big Game Meat + 1x Oregano', effect: 'Mengisi penuh & memberi Gold Stamina Core selama 24 jam game!' },
+            { id: 'rec_seasoned_ven', cat: 'food', name: 'Seasoned Venison / Pork / Beef', ing: '1x Daging + 1x Wild Mint / Oregano / Thyme', effect: 'Mengisi sebagian besar Core & lebih efektif daripada daging polos.' },
+            { id: 'rec_succulent_fish', cat: 'food', name: 'Seasoned Succulent Fish', ing: '1x Succulent Fish Meat (Salmon/Trout) + Herbal', effect: 'Memulihkan Health & Stamina Core dengan sangat baik.' },
+            // Obat Manusia
+            { id: 'rec_pot_health', cat: 'human_med', name: 'Potent Health Cure', ing: '1x Ginseng + 1x Yarrow', effect: 'Memulihkan Health Bar penuh & memberi Fortified Health.' },
+            { id: 'rec_spec_health', cat: 'human_med', name: 'Special Health Cure', ing: '2x Ginseng + 2x Yarrow + 2x English Mace/Milkweed', effect: 'Memberi Gold Health Bar yang sangat tebal untuk baku tembak berat.' },
+            { id: 'rec_pot_snake', cat: 'human_med', name: 'Potent Snake Oil', ing: '1x Indian Tobacco', effect: 'Mengisi Dead Eye penuh & Fortified Dead Eye (hanya butuh 1 bahan!).' },
+            { id: 'rec_spec_snake', cat: 'human_med', name: 'Special Snake Oil', ing: '2x Indian Tobacco + 2x Currant', effect: 'Memberi Gold Dead Eye Bar berdurasi lama.' },
+            { id: 'rec_pot_miracle', cat: 'human_med', name: 'Potent Miracle Tonic', ing: '4x Yarrow + 4x Burdock Root + 4x Indian Tobacco', effect: 'Mengisi & memperkuat semua 3 Bar (Health, Stamina, Dead Eye) sekaligus!' },
+            { id: 'rec_spec_miracle', cat: 'human_med', name: 'Special Miracle Tonic', ing: '6x Yarrow + 6x Burdock + 6x Indian Tobacco + 6x Currant', effect: 'Memberi Gold Bar untuk Health, Stamina, dan Dead Eye sekaligus.' },
+            // Obat Kuda
+            { id: 'rec_horse_meal', cat: 'horse_med', name: 'Horse Meal', ing: '3x Hay + 3x Beet / Currant', effect: 'Memberi Gold Health Core & Gold Stamina Core pada kuda!' },
+            { id: 'rec_horse_rev', cat: 'horse_med', name: 'Special Horse Reviver', ing: '2x Wild Carrot + 2x Ginseng + 1x Parasol Mushroom', effect: 'Membangkitkan kuda sekarat dengan Health & Stamina Gold.' },
+            { id: 'rec_pot_horse_med', cat: 'horse_med', name: 'Potent Horse Medicine', ing: '1x Ginseng + 1x Sage', effect: 'Memulihkan & memperkuat Health Bar kuda.' },
+            { id: 'rec_pot_horse_stim', cat: 'horse_med', name: 'Potent Horse Stimulant', ing: '1x Bulrush + 1x Sage', effect: 'Memperkuat Stamina kuda agar bisa berlari jauh tanpa lelah.' },
+            // Amunisi & Lempar
+            { id: 'rec_split_point', cat: 'ammo', name: 'Split Point Ammo', ing: '1x Regular Ammo (Revolver/Pistol/Repeater/Rifle)', effect: 'Gratis! Meningkatkan akurasi, damage, dan memperlambat drain Dead Eye.' },
+            { id: 'rec_small_arrow', cat: 'ammo', name: 'Small Game Arrow', ing: '1x Arrow + 1x Flight Feather + 1x Shotgun Shell', effect: 'Wajib untuk Tupai, Ular, Katak, dan Burung Kecil agar tetap 3★.' },
+            { id: 'rec_improved_arrow', cat: 'ammo', name: 'Improved Arrow', ing: '1x Arrow + 1x Flight Feather', effect: 'Menembus hewan besar (Bison, Grizzly, Elk, Aligator) dengan 1 tembakan.' },
+            { id: 'rec_poison_arrow', cat: 'ammo', name: 'Poison Arrow', ing: '1x Arrow + 1x Flight Feather + 1x Oleander Sage', effect: 'Melumpuhkan hewan buas (Cougar/Panther/Grizzly) tanpa merusak kulit 3★.' },
+            { id: 'rec_dynamite_arrow', cat: 'ammo', name: 'Dynamite Arrow', ing: '1x Arrow + 1x Dynamite + 1x Flight Feather', effect: 'Ledakan dahsyat jarak jauh (sangat efektif menghancurkan kereta/musuh).' },
+            { id: 'rec_explosive_ammo', cat: 'ammo', name: 'Explosive Express Ammo', ing: '1x Express Ammo + 1x Animal Fat', effect: 'Peluru paling mematikan di game. Animal Fat didapat dari Bebek, Babi, Berang-berang.' },
+            { id: 'rec_incendiary', cat: 'ammo', name: 'Incendiary Buckshot', ing: '1x Shotgun Shell + 1x Moonshine', effect: 'Peluru api Shotgun yang membakar target seketika.' },
+            { id: 'rec_volatile_fire', cat: 'ammo', name: 'Volatile Fire Bottle', ing: '1x Moonshine + 1x Animal Fat', effect: 'Api lebih luas dan jauh lebih panas dari Fire Bottle biasa.' }
+        ];
+
+        const TREASURE_AND_WEAPONS = [
+            // Treasure Hunts
+            { id: 'tr_jackhall', kind: 'treasure', title: 'Jack Hall Gang Treasure', reward: '2 Gold Bars ($1.000)', mapPinId: 'sec_jackhall', steps: '1) Beli peta dari Maximo di barat Flatneck Station ($10). 2) Peta 2 ada di tebing Caliban\'s Seat (selatan Valentine). 3) Peta 3 ada di geyser Cotorra Springs. 4) Harta di pulau kecil tengah danau O\'Creagh\'s Run.' },
+            { id: 'tr_highstakes', kind: 'treasure', title: 'High Stakes Treasure', reward: '3 Gold Bars ($1.500)', mapPinId: 'sec_highstakes', steps: '1) Temui pemburu harta di perbukitan sekitar Wallace Station/Riggs. 2) Cek di balik air terjun Cumberland Falls. 3) Cek batang kayu tumbang di danau beku Barrow Lagoon. 4) Tebing selatan rel kereta Bacchus Station.' },
+            { id: 'tr_poisonous', kind: 'treasure', title: 'Poisonous Trail Treasure', reward: '4 Gold Bars ($2.000)', mapPinId: 'sec_poisonous', steps: '1) Ambil peta di bawah kasur kabin Cairn Lake (Ambarino). 2) Peta 2 di lubang pohon mati Face Rock (Lemoyne). 3) Peta 3 di gundukan Serpent Mound (Roanoke). 4) Harta di dalam gua belakang air terjun Elysian Pool.' },
+            { id: 'tr_landmarks', kind: 'treasure', title: 'Landmarks of Riches Treasure', reward: '6 Gold Bars ($3.000)', mapPinId: 'sec_landmarks', steps: '1) Periksa Obelisk di barat Lake Owanjila. 2) Tiny Church di rawa Bayou Nwa. 3) Atap rumah bukit Mysterious Hill Home (timur Bacchus). 4) Pohon berlubang di medan perang Bolger Glade. 5) Jam matahari puncak Mount Shann.' },
+            { id: 'tr_torn', kind: 'treasure', title: 'Torn Treasure Map (Otis Miller)', reward: 'Otis Miller\'s Revolver + Foto', steps: 'Ambil potongan Peta 1 di kabin Manito Glade (utara Annesburg, Hermit) & potongan Peta 2 di kabin West Elizabeth (utara Hanging Dog Ranch). Harta di gua utara Cholla Springs (Epilogue).' },
+            { id: 'tr_limpany', kind: 'treasure', title: 'Limpany Sheriff Gold Bar (Bonus)', reward: '1 Gold Bar ($500)', steps: 'Kunjungi kota terbakar Limpany tepat di selatan Horseshoe Overlook. Masuk ke kantor Sheriff dan periksa kotak besi di bawah meja.' },
+            // Legendary / Rare Weapons
+            { id: 'wp_gunslingers', kind: 'weapon', title: '4 Pistol Gunslinger Legendaris', reward: 'Granger, Flaco, Midnight & Calloway Revolver', steps: 'Mulai Stranger Mission "The Noblest of Men, and a Woman" di saloon kecil Valentine. Kalahkan tiap gunslinger dan WAJIB ambil senjatanya dari tanah saat mereka jatuh (missable!).' },
+            { id: 'wp_rare_shotgun', kind: 'weapon', title: 'Rare Shotgun (Missable!)', reward: 'Rare Double-Barreled Shotgun', steps: 'Kunjungi kabin Hermit di Manito Glade (utara Annesburg). Kalahkan sang Hermit dan langsung ambil senjatanya sebelum pergi.' },
+            { id: 'wp_rare_rolling', kind: 'weapon', title: 'Rare Rolling Block Rifle (Missable!)', reward: 'Rare Rolling Block Rifle', steps: 'Hanya bisa diambil saat misi Chapter 3 "Magicians for Sport". Sebelum mengejar penembak di lumbung, ambil senjatanya yang terjatuh.' },
+            { id: 'wp_vampire', kind: 'weapon', title: 'Vampire\'s Ornate Dagger', reward: 'Ornate Dagger', mapPinId: 'sec_vampire', steps: 'Temukan 5 tulisan misterius di dinding Saint Denis, lalu datangi gang belakang katedral antara jam 00:00–01:00. Kalahkan Vampire dan ambil belatinya.' },
+            { id: 'wp_micah', kind: 'weapon', title: 'Micah\'s Revolver', reward: 'Micah\'s Double-Action Revolver', steps: 'Setelah menyelesaikan Epilogue 2 ("American Venom"), kembali ke puncak Mount Hagen untuk mengambil pistol Micah dari mayatnya.' },
+            { id: 'wp_viking', kind: 'weapon', title: 'Viking Hatchet & Helmet', reward: 'Viking Hatchet + Viking Helmet', mapPinId: 'sec_viking', steps: 'Masuk ke makam batu Old Tomb di Roanoke Valley (barat Annesburg). Kapak tertancap di altar tengkorak.' },
+            { id: 'wp_pirate', kind: 'weapon', title: 'Broken Pirate Sword', reward: 'Broken Pirate Sword', mapPinId: 'sec_pirate', steps: 'Naik perahu ke pulau kecil di selatan jembatan rel Saint Denis, ada di bangkai perahu kayu.' },
+            { id: 'wp_lancaster', kind: 'weapon', title: 'Lancaster Repeater (Gratis Ch.2)', reward: 'Lancaster Repeater', steps: 'Intip jendela ruang bawah tanah di samping toko senjata Rhodes, lalu todong pemilik toko untuk membebaskan tawanan & ambil peti senjatanya.' },
+            { id: 'wp_schofield', kind: 'weapon', title: 'Schofield Revolver (Gratis Ch.2)', reward: 'Schofield Revolver', steps: 'Intip jendela ruang belakang klinik dokter di Valentine, lalu todong dokter agar membuka ruang belakang.' }
+        ];
+
+        const LORE_AND_QUESTS = [
+            { tag: 'Story & Lore', title: 'Tragedi Blackwater & Pelarian (1899)', body: 'Sebelum Chapter 1 dimulai, Geng Van der Linde gagal merampok kapal feri di Blackwater. Dutch van der Linde menembak seorang gadis tak bersalah (Heidi McCourt), memaksa geng kabur ke pegunungan salju Colter dan meninggalkan uang hasil rampokan sebesar $150.000 di Blackwater.' },
+            { tag: 'Story • Ch 2–3', title: 'Masa Keemasan di Horseshoe & Clemens Point', body: 'Chapter 2 (Horseshoe Overlook) adalah waktu terbaik untuk berburu Satchel, Camp Upgrades, dan berinteraksi di camp. Penyakit Arthur mulai tertular saat misi menagih utang ke Thomas Downes. Di Chapter 3 (Clemens Point), konflik keluarga Gray & Braithwaite berujung diculiknya Jack Marston.' },
+            { tag: 'Story • Ch 4–6', title: 'Saint Denis, Guarma & Pengkhianatan', body: 'Di Chapter 4, Hosea dan Lenny gugur saat perampokan bank Saint Denis yang gagal. Chapter 5 membawa mereka terdampar di pulau Guarma. Di Chapter 6 (Beaver Hollow), Arthur didiagnosis TBC, mulai mencari penebusan (Redemption), sementara Micah Bell membocorkan rahasia geng ke agen Pinkerton.' },
+            { tag: 'Side Quest (Ch 6)', title: 'Charlotte Balfour — The Widow of Willard\'s Rest', body: 'Janda di pojok timur laut peta (Willard\'s Rest). Arthur mengajarinya cara berburu dan bertahan hidup. Salah satu quest paling menyentuh; jika diselesaikan sebagai Arthur, kunjungi lagi sebagai John di Epilogue.' },
+            { tag: 'Side Quest (Ch 6)', title: 'Hamish Sinclair — The Veteran (Kuda Buell)', body: 'Dimulai di dekat O\'Creagh\'s Run. Berisi 4 misi berburu/memancing bersama veteran perang berkaki satu. Tip komunitas: sisakan misi ke-4 (berburu Boar raksasa) untuk dimainkan oleh John di Epilogue agar kuda legendaris Buell tidak hilang!' },
+            { tag: 'Side Quest (Missable)', title: 'Edith Downes & Sister Calderón (High Honor)', body: 'Tersedia di Chapter 4 & 6 hanya jika Honor Anda cukup tinggi. Memberi penutupan cerita terbaik untuk Arthur dan membuka dialog ikonik "I\'m afraid" di stasiun Emerald Ranch.' },
+            { tag: 'Side Quest', title: 'Albert Mason — Arcadia for Amateurs', body: 'Fotografer satwa liar (5 bagian). Pada misi ke-3 di Heartlands, terdapat trik komunitas terkenal untuk menjinakkan kuda langka Silver Dapple Pinto Missouri Fox Trotter lebih awal di Chapter 2!' },
+            { tag: 'Side Quest', title: 'Francis Sinclair — Geology for Beginners', body: 'Menemukan 10 batu ukir (Rock Carvings) di seluruh peta. Di akhir quest terungkap bahwa Francis adalah seorang Time Traveler yang berasal dari masa depan.' },
+            { tag: 'Side Quest', title: 'Marko Dragic — A Bright Bouncing Boy', body: 'Dimulai di kolam Saint Denis (perahu remote control), dilanjutkan di laboratorium Doverhill (Roanoke Ridge) saat badai petir untuk menghidupkan robot hidup pertama di dunia.' }
+        ];
+
+        const EASTER_EGGS_DATA = [
+            { title: 'UFO / Alien Cult (Hani\'s Bethel & Mt Shann)', loc: 'Utara Emerald Ranch & Puncak Mount Shann', mapPinId: 'sec_ufo1', desc: 'Di kabin Hani\'s Bethel terdapat kerangka pengikut sekte yang mengenakan sepatu seragam. Baca surat di meja, lalu datang tepat pukul 02:00 pagi saat bulan setengah — cahaya hijau dan UFO akan melayang di atas atap!' },
+            { title: 'Vampire of Saint Denis', loc: 'Gang belakang Katedral Saint Denis', mapPinId: 'sec_vampire', desc: 'Temukan 5 pesan misterius di tembok Saint Denis. Lokasi munculnya membentuk pentagram di peta. Datang jam 00:00–01:00 untuk bertemu sang vampir dan mendapatkan Ornate Dagger.' },
+            { title: 'Ghost Train (Kereta Hantu)', loc: 'Rel kereta perbatasan Lemoyne – New Hanover', mapPinId: 'sec_ghosttrain', desc: 'Berkuda di sepanjang rel kereta sekitar jam 03:00 pagi. Kereta uap transparan berwarna biru pucat akan melintas kencang tanpa suara rel. Hanya muncul 1 kali per save file!' },
+            { title: 'Strange Man\'s Cabin & Cermin', loc: 'Bayall Edge • Bayou Nwa', mapPinId: 'sec_strangeman', desc: 'Kabin misterius dengan lukisan yang awalnya hanya sketsa, lalu perlahan selesai seiring progres game (dan berubah sesuai Honor). Saat mencapai 100% completion, sosok Strange Man terlihat berdiri di belakang Arthur melalui pantulan cermin!' },
+            { title: 'Agnes Dowd (Hantu Bluewater Marsh)', loc: 'Rawa Bluewater Marsh (Malam Berkabut)', desc: 'Antara jam 21:00–03:00 saat berkabut, hantu wanita bergaun putih muncul dan bercerita dalam 16 pertemuan berbeda tentang kisah tragisnya sebelum akhirnya menggantung diri.' },
+            { title: 'Raksasa di Dalam Gua (Bigfoot)', loc: 'Gua di puncak tebing timur Wapiti', desc: 'Setelah mempelajari minimal 30 spesies hewan, ikuti kawanan burung menuju gua tertutup batu di Grizzlies East. Anda bisa mengobrol dengan raksasa kesepian yang bersembunyi di balik batu.' },
+            { title: 'Gertrude Braithwaite (Rahasia Keluarga)', loc: 'Kakus terkunci barat daya Braithwaite Manor', desc: 'Di belakang manor terdapat kakus kayu yang dirantai. Jika didekati, terdengar teriakan dan hitungan angka dari Gertrude, anggota keluarga Braithwaite yang disembunyikan.' },
+            { title: 'Manbearpig (Mutant)', loc: 'Rumah lantai 2 sebelah barat Van Horn', desc: 'Panjat tangga luar dan masuk lewat jendela lantai 2. Di dalam terdapat eksperimen mengerikan hasil gabungan manusia, babi, dan beruang yang tergantung di dinding.' },
+            { title: 'Marko Dragic\'s Robot di Puncak Gunung', loc: 'Puncak gunung utara Colter', desc: 'Setelah menyelesaikan side quest Marko Dragic, bawa Electric Lantern menuju puncak gunung bersalju di utara Colter. Lentera akan menyala merah mengarah ke robot yang duduk berkata "Papa..."' },
+            { title: 'Meteor House & Kawah Meteor', loc: 'Roanoke Valley (Utara Brandywine Drop)', desc: 'Sebuah rumah kayu hancur tertimpa batu meteor raksasa yang menewaskan seluruh penghuninya. Kawah meteor kedua dapat ditemukan tak jauh di hutan sebelah baratnya.' },
+            { title: 'Pagan Ritual Site', loc: 'Hutan barat laut Lake Owanjila', desc: 'Lingkaran tengkorak, simbol okultisme, dan topeng Pagan Skull Mask yang bisa dipakai Arthur. Mengambil topeng atau membunuh di sini memicu perubahan cuaca badai.' },
+            { title: 'Mysterious Hill Home (Rumah Hobbit)', loc: 'Tenggara Bacchus Bridge', desc: 'Rumah mungil mirip rumah Hobbit dengan simbol kura-kura/Chelonian di atapnya — salah satu lokasi petunjuk harta Landmarks of Riches.' },
+            { title: 'Gavin\'s Friend (Nigel)', loc: 'Rhodes, Saint Denis, Blackwater', desc: 'Pria berjas Inggris yang terus meneriakkan "Gavin! Has anyone seen my friend Gavin?" sepanjang game hingga Epilogue 8 tahun kemudian.' },
+            { title: 'Donkey Lady', loc: 'Two Crows • New Austin', desc: 'Referensi Easter Egg legendaris dari Red Dead Redemption 1 — kerangka wanita berkepala keledai terikat di alat penggiling.' },
+            { title: 'Emerald Ranch Missing Girl', loc: 'Jendela lantai 2 rumah utama Emerald Ranch', desc: 'Pemilik ranch melarang putrinya (Miriam Wegner) keluar rumah. Jika dilihat dari luar pada siang/malam hari, siluet Miriam terlihat menatap keluar dari balik tirai jendela lantai 2.' }
+        ];
+
+        // ============================================================
+        // 4. STATE & STORAGE
         // ============================================================
         const STORAGE_KEY = 'rdr2_pelt_ledger_v2';
         const CUSTOM_PINS_KEY = 'rdr2_custom_pins_v1';
+        const GUIDE_PROGRESS_KEY = 'pelt_ledger_guide_v1';
 
         let matProgress = {};
         let customPins = [];
+        let guideProgress = {};
         let activeTab = 'checklist';
         let activeCategory = 'all';
         let activeStatus = 'all';
+        let activeGuideTab = 'recipes';
         let searchQuery = '';
 
-        // Map variables
         let rdrMap = null;
         let mapMarkersLayer = null;
         let currentMapFilter = 'all';
@@ -953,6 +1139,8 @@
                 if (saved) matProgress = JSON.parse(saved);
                 const savedPins = localStorage.getItem(CUSTOM_PINS_KEY);
                 if (savedPins) customPins = JSON.parse(savedPins);
+                const savedGuide = localStorage.getItem(GUIDE_PROGRESS_KEY);
+                if (savedGuide) guideProgress = JSON.parse(savedGuide);
             } catch (e) {
                 console.error(e);
             }
@@ -964,6 +1152,10 @@
 
         function saveCustomPins() {
             localStorage.setItem(CUSTOM_PINS_KEY, JSON.stringify(customPins));
+        }
+
+        function saveGuideProgress() {
+            localStorage.setItem(GUIDE_PROGRESS_KEY, JSON.stringify(guideProgress));
         }
 
         function getMatKey(itemId, matKey) {
@@ -1029,7 +1221,7 @@
         }
 
         // ============================================================
-        // 4. TAB NAVIGATION
+        // 5. NAVIGATION
         // ============================================================
         function switchTab(tabName) {
             activeTab = tabName;
@@ -1049,11 +1241,21 @@
                 }, 60);
             } else if (tabName === 'summary') {
                 renderSummary();
+            } else if (tabName === 'guide') {
+                renderGuide();
+            } else if (tabName === 'settings') {
+                renderSettingsStats();
             }
         }
 
+        function switchGuideTab(sub) {
+            activeGuideTab = sub;
+            updateGuidePillStyles();
+            renderGuide();
+        }
+
         // ============================================================
-        // 5. RENDER CHECKLIST & STATS
+        // 6. RENDER CHECKLIST & RINGKASAN
         // ============================================================
         function updateStats() {
             let totalMatReq = 0, totalMatDone = 0;
@@ -1275,15 +1477,142 @@
             }).join('');
         }
 
+        // ============================================================
+        // 7. RENDER PANDUAN (RESEP, HARTA/SENJATA, LORE, EASTER EGG)
+        // ============================================================
+        function toggleGuideItem(id) {
+            guideProgress[id] = !guideProgress[id];
+            saveGuideProgress();
+            renderGuide();
+        }
+
+        function updateGuidePillStyles() {
+            document.querySelectorAll('.guide-pill').forEach(p => {
+                const active = p.dataset.guide === activeGuideTab;
+                p.classList.toggle('bg-rdrRed', active);
+                p.classList.toggle('text-parchment', active);
+                p.classList.toggle('border-goldAccent', active);
+                p.classList.toggle('bg-[#2C1E16]', !active);
+                p.classList.toggle('text-parchmentDark', !active);
+                p.classList.toggle('border-leatherLight', !active);
+            });
+            document.getElementById('recipeCatFilter').classList.toggle('hidden', activeGuideTab !== 'recipes');
+        }
+
+        function renderGuide() {
+            const box = document.getElementById('guideContent');
+            const q = document.getElementById('guideSearch').value.trim().toLowerCase();
+
+            if (activeGuideTab === 'recipes') {
+                const cat = document.getElementById('recipeCatFilter').value;
+                const catLabel = { food: '🍖 Makanan', human_med: '💊 Obat Manusia', horse_med: '🐎 Obat Kuda', ammo: '🔫 Amunisi & Lempar' };
+                const items = RECIPES_DATA.filter(r => {
+                    if (cat !== 'all' && r.cat !== cat) return false;
+                    if (q && !r.name.toLowerCase().includes(q) && !r.ing.toLowerCase().includes(q) && !r.effect.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                box.innerHTML = items.length ? items.map(r => `
+                    <div class="parchment-card rounded-2xl p-3.5 text-ink">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <h3 class="font-serifTitle font-bold text-sm text-rdrRedDark">${r.name}</h3>
+                            <span class="px-2 py-0.5 rounded-md bg-leather text-parchment text-[10px] font-bold flex-shrink-0">${catLabel[r.cat]}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-ink bg-white/60 px-2.5 py-1.5 rounded-lg border border-leather/20 mb-1.5">
+                            <i class="fa-solid fa-mortar-pestle text-rdrRed mr-1"></i> Bahan: ${r.ing}
+                        </p>
+                        <p class="text-xs text-leather leading-relaxed">${r.effect}</p>
+                    </div>
+                `).join('') : `<p class="text-center text-sm text-parchmentDark/70 py-8">Resep tidak ditemukan.</p>`;
+                return;
+            }
+
+            if (activeGuideTab === 'treasure') {
+                const items = TREASURE_AND_WEAPONS.filter(t => {
+                    if (q && !t.title.toLowerCase().includes(q) && !t.reward.toLowerCase().includes(q) && !t.steps.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                box.innerHTML = items.length ? items.map(t => {
+                    const done = !!guideProgress[t.id];
+                    return `
+                        <div class="parchment-card rounded-2xl p-3.5 text-ink ${done ? 'completed-card' : ''}">
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <div class="flex items-start gap-2.5">
+                                    <button onclick="toggleGuideItem('${t.id}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 ${done ? 'bg-[#4A5D23] border-[#4A5D23] text-parchment' : 'bg-white border-leather'}">
+                                        ${done ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                    </button>
+                                    <div>
+                                        <h3 class="font-serifTitle font-bold text-sm text-ink ${done ? 'line-through' : ''}">${t.title}</h3>
+                                        <p class="text-[11px] font-bold text-rdrRed">${t.reward}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold flex-shrink-0 ${t.kind === 'treasure' ? 'bg-goldAccent text-ink' : 'bg-rdrRed text-parchment'}">
+                                    ${t.kind === 'treasure' ? '💰 Harta' : '🔫 Senjata'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-leather leading-relaxed ml-8">${t.steps}</p>
+                            ${t.mapPinId ? `
+                                <div class="mt-2 ml-8">
+                                    <button onclick="jumpToMapPin('${t.mapPinId}')" class="text-[11px] font-bold text-rdrRed underline">
+                                        <i class="fa-solid fa-location-dot mr-1"></i>Lihat di Red Dead Map
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('') : `<p class="text-center text-sm text-parchmentDark/70 py-8">Tidak ditemukan.</p>`;
+                return;
+            }
+
+            if (activeGuideTab === 'lore') {
+                const items = LORE_AND_QUESTS.filter(l => {
+                    if (q && !l.title.toLowerCase().includes(q) && !l.body.toLowerCase().includes(q) && !l.tag.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                box.innerHTML = items.length ? items.map(l => `
+                    <div class="parchment-card rounded-2xl p-3.5 text-ink">
+                        <span class="inline-block px-2 py-0.5 rounded bg-rdrRed text-parchment text-[10px] font-bold mb-1">${l.tag}</span>
+                        <h3 class="font-serifTitle font-bold text-sm text-ink mb-1">${l.title}</h3>
+                        <p class="text-xs text-leather leading-relaxed">${l.body}</p>
+                    </div>
+                `).join('') : `<p class="text-center text-sm text-parchmentDark/70 py-8">Tidak ditemukan.</p>`;
+                return;
+            }
+
+            if (activeGuideTab === 'easter') {
+                const items = EASTER_EGGS_DATA.filter(e => {
+                    if (q && !e.title.toLowerCase().includes(q) && !e.loc.toLowerCase().includes(q) && !e.desc.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                box.innerHTML = items.length ? items.map(e => `
+                    <div class="parchment-card rounded-2xl p-3.5 text-ink">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <h3 class="font-serifTitle font-bold text-sm text-rdrRedDark">${e.title}</h3>
+                            <span class="px-2 py-0.5 rounded bg-purple-900 text-amber-200 text-[10px] font-bold flex-shrink-0">👽 Misteri</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-leatherLight mb-1.5"><i class="fa-solid fa-location-dot mr-1 text-rdrRed"></i>${e.loc}</p>
+                        <p class="text-xs text-leather leading-relaxed">${e.desc}</p>
+                        ${e.mapPinId ? `
+                            <div class="mt-2">
+                                <button onclick="jumpToMapPin('${e.mapPinId}')" class="text-[11px] font-bold text-rdrRed underline">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>Lihat di Red Dead Map
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('') : `<p class="text-center text-sm text-parchmentDark/70 py-8">Tidak ditemukan.</p>`;
+            }
+        }
+
         function renderAll() {
             updateStats();
             renderChecklist();
             if (activeTab === 'summary') renderSummary();
+            if (activeTab === 'guide') renderGuide();
             if (rdrMap) renderMapMarkers();
         }
 
         // ============================================================
-        // 6. ORIGINAL RDR 2 INTERACTIVE MAP (Leaflet + Rockstar Tiles)
+        // 8. RED DEAD MAP (Leaflet + Official Tiles)
         // ============================================================
         function initMapIfNeeded() {
             if (rdrMap) return;
@@ -1306,7 +1635,7 @@
                 tileSize: 256,
                 bounds: mapBounds,
                 noWrap: true,
-                attribution: '&copy; Rockstar Games RDR2'
+                attribution: '&copy; Rockstar Games'
             }).addTo(rdrMap);
 
             mapMarkersLayer = L.layerGroup().addTo(rdrMap);
@@ -1341,6 +1670,9 @@
             } else if (pin.type === 'trapper') {
                 cls = 'rdr-pin-trapper';
                 icon = '<i class="fa-solid fa-hat-cowboy text-xs"></i>';
+            } else if (pin.type === 'secret') {
+                cls = 'rdr-pin-secret';
+                icon = '<i class="fa-solid fa-gem text-xs"></i>';
             } else if (pin.type === 'custom') {
                 cls = 'rdr-pin-custom';
                 icon = '<i class="fa-solid fa-location-dot text-xs"></i>';
@@ -1375,15 +1707,17 @@
         }
 
         function openMapSheet(pin) {
+            if (!pin) return;
             const sheet = document.getElementById('mapSheet');
             const content = document.getElementById('mapSheetContent');
 
             const linkedItem = pin.craftId ? CRAFT_DATA.find(i => i.id === pin.craftId) : null;
             const isDone = linkedItem ? isItemComplete(linkedItem) : false;
 
-            let badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rdrRed text-parchment">Habitat 3★</span>`;
+            let badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rdrRed text-parchment">🐾 Habitat 3★</span>`;
             if (pin.type === 'legendary') badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-goldAccent text-ink">👑 Legendaris</span>`;
             if (pin.type === 'trapper') badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-leather text-goldAccent border border-goldAccent/50">🤠 Trapper</span>`;
+            if (pin.type === 'secret') badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-800 text-amber-200">🗺️ Harta & Rahasia</span>`;
             if (pin.type === 'custom') badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">📍 Pin Saya</span>`;
 
             content.innerHTML = `
@@ -1488,33 +1822,44 @@
         }
 
         // ============================================================
-        // 7. BACKUP, RESET & EVENT LISTENERS
+        // 9. BACKUP, SINKRONISASI WEBSITE & RESET
         // ============================================================
-        function openResetModal() {
-            document.getElementById('resetModal').classList.remove('hidden');
+        function buildSyncPayload() {
+            return {
+                schema: 'pelt-ledger-sync-v1',
+                version: 3,
+                exportedAt: new Date().toISOString(),
+                matProgress,
+                customPins,
+                guideProgress
+            };
         }
-        function closeResetModal() {
-            document.getElementById('resetModal').classList.add('hidden');
-        }
-        function confirmResetAll() {
-            matProgress = {};
-            saveProgress();
-            closeResetModal();
+
+        function restoreSyncPayload(parsed) {
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            if (parsed.matProgress && typeof parsed.matProgress === 'object') {
+                matProgress = parsed.matProgress;
+                saveProgress();
+            }
+            if (Array.isArray(parsed.customPins)) {
+                customPins = parsed.customPins;
+                saveCustomPins();
+            }
+            if (parsed.guideProgress && typeof parsed.guideProgress === 'object') {
+                guideProgress = parsed.guideProgress;
+                saveGuideProgress();
+            }
             renderAll();
+            renderSettingsStats();
         }
 
         function exportBackup() {
-            const data = {
-                version: 2,
-                exportedAt: new Date().toISOString(),
-                matProgress,
-                customPins
-            };
+            const data = buildSyncPayload();
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `rdr2-ledger-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `pelt-ledger-backup-${new Date().toISOString().slice(0,10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
         }
@@ -1525,17 +1870,8 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.matProgress) {
-                        matProgress = parsed.matProgress;
-                        saveProgress();
-                    }
-                    if (Array.isArray(parsed.customPins)) {
-                        customPins = parsed.customPins;
-                        saveCustomPins();
-                    }
-                    renderAll();
-                    alert('Backup berhasil dipulihkan!');
+                    restoreSyncPayload(JSON.parse(e.target.result));
+                    alert('Data backup berhasil dipulihkan!');
                 } catch (err) {
                     alert('File backup tidak valid.');
                 }
@@ -1544,7 +1880,70 @@
             event.target.value = '';
         }
 
-        // Category pills
+        function copySyncCode() {
+            const json = JSON.stringify(buildSyncPayload());
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(json).then(() => {
+                    alert('Kode sinkronisasi berhasil disalin! Anda bisa menempelnya di website.');
+                }).catch(() => {
+                    prompt('Salin kode sinkronisasi berikut:', json);
+                });
+            } else {
+                prompt('Salin kode sinkronisasi berikut:', json);
+            }
+        }
+
+        function openPasteSyncModal() {
+            document.getElementById('pasteSyncInput').value = '';
+            document.getElementById('pasteSyncModal').classList.remove('hidden');
+        }
+
+        function closePasteSyncModal() {
+            document.getElementById('pasteSyncModal').classList.add('hidden');
+        }
+
+        function applySyncCode() {
+            try {
+                const raw = document.getElementById('pasteSyncInput').value.trim();
+                restoreSyncPayload(JSON.parse(raw));
+                closePasteSyncModal();
+                alert('Data berhasil disinkronkan!');
+            } catch (e) {
+                alert('Kode sinkronisasi tidak valid. Pastikan format JSON benar.');
+            }
+        }
+
+        function renderSettingsStats() {
+            const completedCrafts = CRAFT_DATA.filter(i => isItemComplete(i)).length;
+            const completedGuides = Object.values(guideProgress).filter(Boolean).length;
+            document.getElementById('settingsStatsBox').innerHTML = `
+                <div class="bg-ink/60 rounded-xl p-2 border border-leatherLight/40">
+                    <p class="text-base font-bold text-goldAccent">${completedCrafts}/${CRAFT_DATA.length}</p>
+                    <p class="text-[10px] text-parchmentDark/75">Item Selesai</p>
+                </div>
+                <div class="bg-ink/60 rounded-xl p-2 border border-leatherLight/40">
+                    <p class="text-base font-bold text-goldAccent">${customPins.length}</p>
+                    <p class="text-[10px] text-parchmentDark/75">Pin Kustom</p>
+                </div>
+                <div class="bg-ink/60 rounded-xl p-2 border border-leatherLight/40">
+                    <p class="text-base font-bold text-goldAccent">${completedGuides}</p>
+                    <p class="text-[10px] text-parchmentDark/75">Harta/Senjata</p>
+                </div>
+            `;
+        }
+
+        function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+        function confirmResetAll() {
+            matProgress = {};
+            saveProgress();
+            closeResetModal();
+            renderAll();
+        }
+
+        // ============================================================
+        // 10. EVENT LISTENERS & INIT
+        // ============================================================
         function updatePillStyles() {
             document.querySelectorAll('.cat-pill').forEach(p => {
                 const isActive = p.dataset.category === activeCategory;
@@ -1603,17 +2002,18 @@
 
         document.getElementById('summarySearch').addEventListener('input', renderSummary);
         document.getElementById('summaryStatus').addEventListener('change', renderSummary);
+        document.getElementById('guideSearch').addEventListener('input', renderGuide);
+        document.getElementById('recipeCatFilter').addEventListener('change', renderGuide);
 
-        // Register Service Worker for Offline iPhone PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW failed:', err));
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
 
-        // Init
         loadState();
         updatePillStyles();
+        updateGuidePillStyles();
         renderAll();
     </script>
 </body>
